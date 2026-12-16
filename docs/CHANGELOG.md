@@ -31,3 +31,9 @@
 
 ### Rate limit
 - The per-IP limit on public read endpoints is now 240 requests per minute (was 90). Browsing the Lab and the other rooms issues many small read requests, and visitors behind a shared office address could reach 90. The limit on creating sandboxes (15 per IP per hour) and every other sandbox cap is unchanged. Reads still run in READ ONLY transactions with a 3-second timeout.
+
+## Domain expansion
+- Added Officiate (gymnastics) and Automotive (vehicle test) beside golf, on the same API, schema, retrieval and review transaction.
+- Migration 0006: `domains` registry, `evidence_events`, `v_domain_measurements`.
+- New routes for events, annotations, the domain registry, domain criteria and domain clip indexes. `POST /v1/motion/sessions` accepts an optional `domain`.
+- Five domain-aware SQL lab queries and a Domains section in the Engineering Lab.

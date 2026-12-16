@@ -23,3 +23,10 @@
 - The free Render database expires on January 14, 2027 and must be recreated.
 - Benchmarks were measured on the build machine, not on Render.
 - There is no narrated recording; the script needs Hailey's voice.
+
+## Officiate and Automotive
+- Both new domains are preprocessed. Pose landmarks (gymnastics) and feature tracks (automotive) were computed offline; the deployed app imports them and never decodes video for analysis.
+- Officiate: one clip, one camera that moves slightly. Angles are 2D image-plane estimates. The left side of the body is often hidden by the apparatus, so left-side coverage is 20 to 49 percent and those frames are omitted, not filled. The observation rules are fixed thresholds, not a judging standard. There is no score, deduction or ruling, and no FIG, IOC or LA28 affiliation.
+- Automotive: one NHTSA test, one fixed camera. Measurements are in image pixels; there is no calibration, so no metres, speed or force. The tracker loses most points at barrier contact (120 started, 15 remained) because the approach moves about 48 px per frame. Points off the rigid fit are candidates for review, not a deformation measurement. About half of tracked points agree with the dominant rigid fit even before impact.
+- No finite element ingestion exists. It is a roadmap item only. No comparison view is shown because only one automotive clip exists.
+- The domain criteria are written for Praxis. They are not official rules or safety standards.

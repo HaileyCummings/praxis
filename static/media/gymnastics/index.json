@@ -1,0 +1,56 @@
+{
+ "license": {
+  "name": "Pexels License",
+  "url": "https://www.pexels.com/license/",
+  "creator": "Tima Miroshnichenko",
+  "creator_url": "https://www.pexels.com/@tima-miroshnichenko/",
+  "attribution_required": false,
+  "limits_noted": [
+   "Identifiable people may not appear in a bad light or in a way that is offensive.",
+   "Do not imply endorsement by the person shown.",
+   "Do not redistribute or sell the clip on other stock platforms or as an unaltered product.",
+   "No affiliation with, or endorsement by, the IOC, LA28 or the FIG is implied."
+  ],
+  "checked_on": "2026-12-16",
+  "subject_age_note": "The Pexels page describes an adult male gymnast, and the athlete appears to be an adult. The age comes from that caption and a visual check, not from a Pexels attribute."
+ },
+ "clips": [
+  {
+   "id": "gym-6572845",
+   "title": "Pommel horse routine, side-on view",
+   "view": "one camera, low angle, side-on to the horse; the camera moves slightly",
+   "page": "https://www.pexels.com/video/a-man-executing-an-exhibition-on-the-parallel-bar-6572845/",
+   "description_on_page": "Adult male gymnast performing on pommel horse indoors (Pexels page caption; the page URL says parallel bar, the footage shows a pommel horse)",
+   "dir": "/static/media/gymnastics/gym-6572845",
+   "source_file": "6572845-hd_1920_1080_25fps.mp4 (downloaded from Pexels by the author)",
+   "processing": "offline, MediaPipe Pose (scripts/analyze_gymnastics_footage.py); the deployed app imports the stored measurements and never runs it",
+   "frames": 370,
+   "fps": 25.0,
+   "seconds": 14.8,
+   "coverage": {
+    "left_elbow": 0.196,
+    "right_elbow": 0.824,
+    "left_knee": 0.372,
+    "right_knee": 0.705,
+    "left_shoulder": 0.219,
+    "right_shoulder": 0.835,
+    "left_hip": 0.494,
+    "right_hip": 0.895,
+    "shoulder_line_tilt": 1.0,
+    "hip_line_tilt": 1.0,
+    "trunk_lean": 1.0
+   },
+   "phases": [],
+   "inference": {
+    "tool": "MediaPipe Pose (legacy mp.solutions.pose)",
+    "mediapipe": "0.10.21",
+    "opencv": "4.11.0",
+    "model_complexity": 1,
+    "smooth_landmarks": true,
+    "min_visibility_for_metric": 0.5,
+    "ran_on": "local CPU, offline, preprocessed; not run on the Render web service"
+   },
+   "source_sha256": "673092ef5a76edcf3aa9761010fe89c7205e187bfc7748ff0153d1456d37ba09"
+  }
+ ]
+}

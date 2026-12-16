@@ -96,3 +96,77 @@ FROM assessments a LEFT JOIN reviews r ON r.org_id = a.org_id AND r.assessment_i
 ORDER BY a.id LIMIT 20""",
     },
 }
+
+QUERIES.update({
+    "domain_measurements": {
+        "title": "Measurements by domain and session (view over four tables)",
+        "explains": "v_domain_measurements joins metrics, assessments, submissions and rubrics, so one query answers: for each domain and session, which measures exist, how many samples, their range, and the lowest confidence. The view is security_invoker, so row-level security still applies through it.",
+        "params": [],
+        "sql": """SELECT domain, session_id, metric, unit, count(*) AS samples,
+       round(min(value)::numeric, 1) AS min_value, round(max(value)::numeric, 1) AS max_value,
+       round(min(confidence)::numeric, 2) AS min_confidence, min(source) AS source
+FROM v_domain_measurements
+WHERE starts_with(media_ref, 'clip:')
+GROUP BY domain, session_id, metric, unit
+ORDER BY domain, session_id, metric
+LIMIT 60""",
+    },
+    "evidence_timeline": {
+        "title": "Timestamped evidence for one domain",
+        "explains": "Evidence events (machine observations and reviewer annotations) in time order for every session in a domain, with the gap since the previous event from lag() over a partition by session. Machine rows carry the method's confidence; reviewer rows do not, and a CHECK constraint enforces that.",
+        "params": ["domain"],
+        "sql": """SELECT s.id AS session_id, e.timestamp_ms, e.kind, e.source, round(e.confidence::numeric, 2) AS confidence,
+       e.timestamp_ms - lag(e.timestamp_ms) OVER (PARTITION BY s.id ORDER BY e.timestamp_ms, e.id) AS ms_since_previous,
+       left(e.detail, 90) AS detail
+FROM evidence_events e
+JOIN assessments a ON a.org_id = e.org_id AND a.id = e.assessment_id
+JOIN submissions s ON s.org_id = a.org_id AND s.id = a.submission_id
+JOIN rubrics r ON r.id = s.rubric_id
+WHERE r.domain = %(domain)s
+ORDER BY s.id, e.timestamp_ms, e.id
+LIMIT 40""",
+    },
+    "review_outcomes_by_domain": {
+        "title": "Review outcomes by domain",
+        "explains": "How many sessions in each domain are drafted, approved, rejected or abstained, with the share of machine observations that a human changed before approving. Uses FILTER aggregates and jsonb array lengths.",
+        "params": [],
+        "sql": """SELECT r.domain,
+       count(*)                                          AS sessions,
+       count(*) FILTER (WHERE a.status = 'draft')        AS awaiting_review,
+       count(*) FILTER (WHERE a.status = 'approved')     AS approved,
+       count(*) FILTER (WHERE a.status = 'rejected')     AS rejected,
+       count(*) FILTER (WHERE a.abstained)               AS abstained,
+       count(*) FILTER (WHERE a.final IS NOT NULL AND a.final IS DISTINCT FROM a.ai_draft) AS human_edited
+FROM submissions s
+JOIN rubrics r ON r.id = s.rubric_id
+JOIN assessments a ON a.org_id = s.org_id AND a.submission_id = s.id
+GROUP BY r.domain
+ORDER BY r.domain""",
+    },
+    "comparable_observations": {
+        "title": "Comparable observations: same domain, same metric, same unit",
+        "explains": "Only metrics measured in two or more sessions of the same domain and in the same unit are comparable. HAVING keeps just those, so a domain with a single clip returns no row rather than an invented comparison.",
+        "params": [],
+        "sql": """SELECT domain, metric, unit, count(DISTINCT session_id) AS sessions,
+       round(min(value)::numeric, 1) AS lowest, round(max(value)::numeric, 1) AS highest,
+       round(avg(confidence)::numeric, 2) AS mean_confidence
+FROM v_domain_measurements
+WHERE starts_with(media_ref, 'clip:')
+GROUP BY domain, metric, unit
+HAVING count(DISTINCT session_id) >= 2
+ORDER BY domain, metric
+LIMIT 40""",
+    },
+    "domain_retrieval": {
+        "title": "Retrieval scoped to a domain's latest rubric version",
+        "explains": "Nearest criteria to a text query by cosine distance, restricted to one domain and its newest rubric version through a join and a correlated subquery. The criteria of other domains cannot appear, which is the point of scoping.",
+        "params": ["domain", "query"],
+        "sql": """SELECT r.domain, r.version, k.source_id, round((1 - (k.embedding <=> %(qvec)s::vector))::numeric, 3) AS similarity, left(k.content, 100) AS excerpt
+FROM knowledge k
+JOIN rubrics r ON r.id = k.rubric_id
+WHERE r.domain = %(domain)s
+  AND r.version = (SELECT max(r2.version) FROM rubrics r2 WHERE r2.domain = r.domain AND r2.org_id IS NOT DISTINCT FROM r.org_id)
+ORDER BY k.embedding <=> %(qvec)s::vector
+LIMIT 5""",
+    },
+})

@@ -145,6 +145,14 @@ CLIP_REVIEWS = {
 }
 
 
+DOMAIN_CLIP_REVIEWS = {
+    ("automotive", "10000-19"): ("Mazda3 test article (NHTSA test 10000)", "approved",
+                                 "Pixel-space only, as the draft says. The loss of most tracked points at contact is a real limit of this tracker, and it is stated. No claim about forces or safety."),
+    ("gymnastics", "gym-6572845"): ("Morgan (fictional)", "approved",
+                                    "Angle ranges and the timeline match what I see. Hidden limbs are dropped, not guessed. No score is implied."),
+}
+
+
 async def seed_real_media(db: Db, out: dict) -> None:
     """Idempotent: adds licensed-photo and real-footage assessments to the curated showcase, keyed by request_key, so an existing
     database gains them on redeploy without duplicating anything. Coach decisions here are synthetic and labelled so."""
@@ -178,6 +186,19 @@ async def seed_real_media(db: Db, out: dict) -> None:
             sub = await (await c.execute("INSERT INTO submissions (org_id, athlete_id, rubric_id, request_key, media_ref) VALUES (%s,%s,%s,%s,%s) RETURNING id",
                                          (org, ath["Riley (fictional)"], rub[("golf", 1)], rk, f"clip:{clip}"))).fetchone()
             res = await motion_sessions.import_clip(c, org, {"id": sub["id"], "rubric_id": rub[("golf", 1)]}, clip, jobs.retrieve)
+            await review(res["assessment_id"], decision, note)
+            added += 1
+        for (domain, clip), (subject, decision, note) in DOMAIN_CLIP_REVIEWS.items():
+            if clip not in motion_sessions.DOMAINS[domain].clips():
+                continue
+            rk = f"curated-clip-{clip}"
+            if await (await c.execute("SELECT 1 FROM submissions WHERE request_key=%s", (rk,))).fetchone():
+                continue
+            if subject not in ath:
+                ath[subject] = (await (await c.execute("INSERT INTO athletes (org_id, name) VALUES (%s,%s) RETURNING id", (org, subject))).fetchone())["id"]
+            sub = await (await c.execute("INSERT INTO submissions (org_id, athlete_id, rubric_id, request_key, media_ref) VALUES (%s,%s,%s,%s,%s) RETURNING id",
+                                         (org, ath[subject], rub[(domain, 1)], rk, f"clip:{clip}"))).fetchone()
+            res = await motion_sessions.import_clip(c, org, {"id": sub["id"], "rubric_id": rub[(domain, 1)]}, clip, jobs.retrieve)
             await review(res["assessment_id"], decision, note)
             added += 1
     out["real_media_records_added"] = added

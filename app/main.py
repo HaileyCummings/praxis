@@ -162,6 +162,7 @@ async def sql_catalog(request: Request):
 
 @app.get("/api/public/sql/{name}", tags=["public"], dependencies=[Depends(public_limit)])
 async def sql_run(name: str, request: Request, athlete_id: int | None = None, rubric_id: int | None = None,
+                  domain: str | None = Query(default=None, pattern=r"^[a-z][a-z0-9_]{1,30}$"),
                   query: str | None = Query(default=None, max_length=300), plan: bool = False):
     """Run one curated query read-only against the curated organization. `plan=true` adds EXPLAIN (ANALYZE, BUFFERS)."""
     q = QUERIES.get(name)
@@ -169,7 +170,7 @@ async def sql_run(name: str, request: Request, athlete_id: int | None = None, ru
         raise HTTPException(404, "Unknown example")
     args: dict = {}
     for p in q["params"]:
-        val = {"athlete_id": athlete_id, "rubric_id": rubric_id, "query": query}[p]
+        val = {"athlete_id": athlete_id, "rubric_id": rubric_id, "query": query, "domain": domain}[p]
         if val is None:
             raise HTTPException(422, f"Missing parameter: {p}")
         args[p] = val
@@ -258,9 +259,17 @@ class SubmissionIn(BaseModel):
 class MotionIn(BaseModel):
     rubric_id: int
     athlete_id: int
-    clip_id: Literal["6541665", "6541842"] = Field(description="A licensed sample clip whose pose analysis ran offline. Public upload is disabled.")
+    clip_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{2,39}$",
+                         description="A licensed sample clip whose analysis ran offline. It must belong to the rubric's domain. Public upload is disabled.")
+    domain: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{1,30}$",
+                               description="Optional. When given it must be a supported motion domain and must equal the rubric's domain. Omitted means the rubric decides (golf clients need not change).")
     event: str | None = Field(default=None, min_length=1, max_length=80, pattern=r"^[A-Za-z0-9 ,.()'/-]+$", description="Optional label for the event the clip came from.")
     request_key: str = Field(min_length=8, max_length=128)
+
+
+class AnnotationIn(BaseModel):
+    timestamp_ms: int = Field(ge=0, le=3_600_000)
+    note: str = Field(min_length=1, max_length=600)
 
 
 class ReviewIn(BaseModel):
@@ -341,10 +350,11 @@ async def submit(s: SubmissionIn, request: Request, p: Principal = Depends(requi
 
 @app.post("/v1/motion/sessions", tags=["v1"])
 async def motion_session(m: MotionIn, p: Principal = Depends(require("submitter", "coach")), db: Db = Depends(dbc)):
-    """Record a motion-analysis session for an athlete from a licensed sample clip. Inference ran offline; this call writes the
-    measured angles (method, confidence, phase, source), retrieves golf criteria with pgvector and stores a cited draft for coach review.
-    Idempotent on (organization, request_key): the same key and body returns the stored result (`created=false`);
-    the same key with a different rubric, athlete, clip or event label is a 409."""
+    """Record a motion-analysis session for an athlete from a licensed sample clip, in any supported motion domain (golf, gymnastics, automotive).
+    Inference ran offline; this call writes the measurements (method, confidence, phase, source) and timestamped evidence events, retrieves the
+    domain's criteria with pgvector and stores a cited draft for human review. The domain is read from the rubric. A `domain` in the body is
+    checked against it, never trusted. Idempotent on (organization, request_key): the same key and body returns the stored result
+    (`created=false`); the same key with a different rubric, athlete, clip or event label is a 409."""
     media_ref = f"clip:{m.clip_id}"
     async with db.tx(p.org_id) as c:
         if p.sandbox:
@@ -355,8 +365,16 @@ async def motion_session(m: MotionIn, p: Principal = Depends(require("submitter"
             if clips >= 6:   # each clip session stores a few thousand measurement rows; this keeps a 1 GB free database bounded
                 raise HTTPException(429, "Sandbox motion-session limit reached (6)")
         rub = await (await c.execute("SELECT domain FROM rubrics WHERE id=%s AND (org_id IS NULL OR org_id=%s)", (m.rubric_id, p.org_id))).fetchone()
-        if not rub or rub["domain"] != "golf":
-            raise HTTPException(422, "Motion sessions need a golf rubric")
+        if not rub:
+            raise HTTPException(422, "Unknown rubric")
+        if rub["domain"] not in motion_sessions.DOMAINS:
+            raise HTTPException(422, f"Motion sessions are not available for the {rub['domain']} domain. Supported: {', '.join(sorted(motion_sessions.DOMAINS))}")
+        if m.domain is not None and m.domain not in motion_sessions.DOMAINS:
+            raise HTTPException(422, f"Unsupported motion domain {m.domain}. Supported: {', '.join(sorted(motion_sessions.DOMAINS))}")
+        if m.domain is not None and m.domain != rub["domain"]:
+            raise HTTPException(422, f"Domain {m.domain} does not match the rubric's domain {rub['domain']}")
+        if m.clip_id not in motion_sessions.DOMAINS[rub["domain"]].clips():
+            raise HTTPException(422, f"Unknown clip for the {rub['domain']} domain")
         row = await (await c.execute(
             """INSERT INTO submissions (org_id, athlete_id, rubric_id, request_key, media_ref, event_label) VALUES (%s,%s,%s,%s,%s,%s)
                ON CONFLICT (org_id, request_key) DO NOTHING RETURNING *""", (p.org_id, m.athlete_id, m.rubric_id, m.request_key, media_ref, m.event))).fetchone()
@@ -380,6 +398,82 @@ async def assessment_metrics(aid: int, metric: list[str] = Query(default=[]), p:
                WHERE assessment_id=%s AND (cardinality(%s::text[]) = 0 OR metric = ANY(%s::text[])) ORDER BY timestamp_ms, metric LIMIT 5000""",
             (aid, metric, metric))).fetchall()
     return rows
+
+
+@app.get("/v1/assessments/{aid}/events", tags=["v1"])
+async def assessment_events(aid: int, source: Literal["machine", "reviewer"] | None = None, p: Principal = Depends(require("coach")), db: Db = Depends(dbc)):
+    """Timestamped evidence for one assessment: machine observations (with method and confidence) and reviewer annotations, in time order."""
+    async with db.tx(p.org_id, readonly=True) as c:
+        if not await (await c.execute("SELECT 1 FROM assessments WHERE id=%s", (aid,))).fetchone():
+            raise HTTPException(404, "Not found")
+        rows = await (await c.execute(
+            """SELECT id, timestamp_ms, kind, detail, method, confidence, source, author, created_at FROM evidence_events
+               WHERE assessment_id=%s AND (%s::text IS NULL OR source=%s) ORDER BY timestamp_ms, id LIMIT 500""", (aid, source, source))).fetchall()
+    return json.loads(json.dumps(rows, default=str))
+
+
+@app.post("/v1/assessments/{aid}/annotations", status_code=201, tags=["v1"])
+async def add_annotation(aid: int, a: AnnotationIn, p: Principal = Depends(require("coach")), db: Db = Depends(dbc)):
+    """A reviewer's timestamped note on the evidence timeline. Only while the assessment is still a draft (the database enforces this);
+    machine observations are append-only and are never edited by an annotation."""
+    async with db.tx(p.org_id) as c:
+        st = await (await c.execute("SELECT status FROM assessments WHERE id=%s", (aid,))).fetchone()
+        if not st:
+            raise HTTPException(404, "Not found")
+        if st["status"] != "draft":
+            raise HTTPException(409, "Assessment already reviewed; annotations are closed")
+        if p.sandbox:
+            n = (await (await c.execute("SELECT count(*) AS n FROM evidence_events WHERE assessment_id=%s AND source='reviewer'", (aid,))).fetchone())["n"]
+            if n >= 30:
+                raise HTTPException(429, "Sandbox annotation limit reached (30 per assessment)")
+        row = await (await c.execute(
+            """INSERT INTO evidence_events (org_id, assessment_id, timestamp_ms, kind, detail, method, confidence, source, author)
+               VALUES (%s,%s,%s,'reviewer_annotation',%s,'written by a human reviewer',NULL,'reviewer',%s)
+               RETURNING id, timestamp_ms, kind, detail, source, author""", (p.org_id, aid, a.timestamp_ms, a.note, p.handle))).fetchone()
+    return row
+
+
+@app.get("/api/public/domains", tags=["public"], dependencies=[Depends(public_limit)])
+async def domains_registry(request: Request):
+    """The domain registry from PostgreSQL, joined with the adapter configuration and the curated counts, so the architecture page reads real rows."""
+    async with request.app.state.db.tx(readonly=True) as c:
+        org = (await (await c.execute("SELECT curated_org_id() AS id")).fetchone())["id"]
+        await c.execute("SELECT set_config('app.org_id', %s, true)", (str(org),))
+        rows = await (await c.execute(
+            """SELECT d.domain, d.label, d.adapter, d.status, d.media_kind, d.description,
+                      (SELECT count(*) FROM rubrics r WHERE r.domain = d.domain) AS rubrics,
+                      (SELECT count(*) FROM v_domain_measurements v WHERE v.domain = d.domain) AS measurements,
+                      (SELECT count(*) FROM evidence_events e JOIN assessments a ON a.org_id=e.org_id AND a.id=e.assessment_id
+                         JOIN submissions s ON s.org_id=a.org_id AND s.id=a.submission_id JOIN rubrics r ON r.id=s.rubric_id WHERE r.domain = d.domain) AS events
+               FROM domains d ORDER BY d.domain""")).fetchall()
+    out = []
+    for r in rows:
+        dom = motion_sessions.DOMAINS.get(r["domain"])
+        out.append({**r, "motion_adapter_registered": dom is not None, "clips": list(dom.clips()) if dom else []})
+    return json.loads(json.dumps(out, default=str))
+
+
+@app.get("/api/public/domains/{domain}/criteria", tags=["public"], dependencies=[Depends(public_limit)])
+async def domain_criteria(domain: Literal["golf", "gymnastics", "automotive", "culinary"], request: Request):
+    """The shared demonstration criteria of one domain's newest rubric version, exactly as stored and retrieved. They are written for Praxis;
+    they are not official judging rules or certified safety standards."""
+    async with request.app.state.db.tx(readonly=True) as c:
+        rows = await (await c.execute(
+            """SELECT r.domain, r.version, r.title AS rubric_title, k.source_id, k.source_title, k.content, k.source_license
+               FROM knowledge k JOIN rubrics r ON r.id = k.rubric_id
+               WHERE r.domain = %s AND r.org_id IS NULL AND r.version = (SELECT max(r2.version) FROM rubrics r2 WHERE r2.domain = r.domain AND r2.org_id IS NULL)
+               ORDER BY k.source_id""", (domain,))).fetchall()
+    return json.loads(json.dumps(rows, default=str))
+
+
+@app.get("/api/public/motion/{domain}/clips", tags=["public"], dependencies=[Depends(public_limit)])
+async def motion_domain_clips(domain: Literal["golf", "gymnastics", "automotive"]):
+    """The licensed clips of one motion domain with licence facts, provenance and offline-processing results."""
+    folder = ROOT / "static" / "media" / domain
+    f = folder / "index.json"
+    if not f.exists():
+        return {"domain": domain, "clips": [], "license": None, "published": False}   # an empty list is a normal answer, not an error
+    return json.loads(f.read_text())
 
 
 @app.get("/api/public/motion/clips", tags=["public"], dependencies=[Depends(public_limit)])

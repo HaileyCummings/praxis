@@ -45,3 +45,17 @@ Recorded by hand in `docs/evidence/test_results.json`. One is worth reading: rem
 - Replace the author-written retrieval set with queries written by someone else.
 - Have a golf coach label phases on the two clips and measure the rule against them.
 - Calibrate the photo thresholds against coach judgements.
+
+## Domain expansion: gymnastics and vehicle tests
+
+Decision: a registry table, not a code branch. `rubrics.domain` had a CHECK listing three names; migration 0006 replaces it with a foreign key to a `domains` table, and the motion route reads the domain from the rubric. Golf requests are byte-compatible (the new `domain` field is optional, and a test pins the original required fields).
+
+Defect: the first vehicle tracker lost most points within three frames of contact. Seeding Lucas-Kanade with a phase-correlation shift and widening the window kept 15 of 120 points, no more. I kept that number and reported it.
+
+Defect: my first vehicle observations ("first deviation", "largest deviation") were mostly wheel, shadow and mistracked points; the rigid-fit inlier ratio was about 0.5. I removed them and replaced them with observations the data supports, with caveats.
+
+Defect: a showcase test asserted exactly two clip records and failed when the vehicle clip was seeded. The assertion now checks the clips it cares about.
+
+Defect: the new test file created enough sandboxes to hit the 40-sandbox cap for later test files. An autouse fixture now expires them after each test.
+
+Limit found while testing: concurrent identical submissions return the same assessment, but only the request that created it reports `metrics_inserted`; the others report 0. The test asserts that.

@@ -1,0 +1,83 @@
+{
+ "clip_id": "gym-6572845",
+ "notice": "2D estimates from one camera view, computed offline with MediaPipe Pose. Not calibrated biomechanics. Not a score, a deduction or a ruling, and not validated against any federation's rules.",
+ "video": {
+  "sha256_of_downloaded_file": "673092ef5a76edcf3aa9761010fe89c7205e187bfc7748ff0153d1456d37ba09",
+  "fps": 25.0,
+  "width": 1920,
+  "height": 1080,
+  "frames": 370,
+  "seconds": 14.8
+ },
+ "inference": {
+  "tool": "MediaPipe Pose (legacy mp.solutions.pose)",
+  "mediapipe": "0.10.21",
+  "opencv": "4.11.0",
+  "model_complexity": 1,
+  "smooth_landmarks": true,
+  "min_visibility_for_metric": 0.5,
+  "ran_on": "local CPU, offline, preprocessed; not run on the Render web service"
+ },
+ "frames_with_pose": 352,
+ "frames_without_pose": 18,
+ "coverage_by_metric": {
+  "left_elbow": 0.196,
+  "right_elbow": 0.824,
+  "left_knee": 0.372,
+  "right_knee": 0.705,
+  "left_shoulder": 0.219,
+  "right_shoulder": 0.835,
+  "left_hip": 0.494,
+  "right_hip": 0.895,
+  "shoulder_line_tilt": 1.0,
+  "hip_line_tilt": 1.0,
+  "trunk_lean": 1.0
+ },
+ "rules": {
+  "knee_limit_deg": 160.0,
+  "min_run_ms": 200,
+  "bridge_gap_ms": 120,
+  "no_interpolation": true
+ },
+ "phases": [],
+ "phase_notes": {
+  "reason": "Routine segmentation isn't attempted: the evidence doesn't support boundaries."
+ },
+ "observations": [
+  {
+   "timestamp_ms": 1720,
+   "kind": "hips_above_shoulders_in_image",
+   "method": "rule over measured frames (MediaPipe Pose landmarks, 2D)",
+   "confidence": 0.993,
+   "detail": "In the picture, the hip midpoint sits above the shoulder midpoint from 1720 to 2000 ms. This describes image orientation, not an inversion ruling."
+  },
+  {
+   "timestamp_ms": 6000,
+   "kind": "knee_angle_below_160",
+   "method": "rule over measured frames (MediaPipe Pose landmarks, 2D)",
+   "confidence": 0.588,
+   "detail": "At least one knee measured below 160 degrees in the image plane from 6000 to 6200 ms (measured frames only). A 2D angle from one view, so a bent knee seen head-on can read straighter than it is."
+  },
+  {
+   "timestamp_ms": 7040,
+   "kind": "hips_above_shoulders_in_image",
+   "method": "rule over measured frames (MediaPipe Pose landmarks, 2D)",
+   "confidence": 0.999,
+   "detail": "In the picture, the hip midpoint sits above the shoulder midpoint from 7040 to 7520 ms. This describes image orientation, not an inversion ruling."
+  },
+  {
+   "timestamp_ms": 7120,
+   "kind": "knee_angle_below_160",
+   "method": "rule over measured frames (MediaPipe Pose landmarks, 2D)",
+   "confidence": 0.615,
+   "detail": "At least one knee measured below 160 degrees in the image plane from 7120 to 7520 ms (measured frames only). A 2D angle from one view, so a bent knee seen head-on can read straighter than it is."
+  },
+  {
+   "timestamp_ms": 11040,
+   "kind": "knee_angle_below_160",
+   "method": "rule over measured frames (MediaPipe Pose landmarks, 2D)",
+   "confidence": 0.558,
+   "detail": "At least one knee measured below 160 degrees in the image plane from 11040 to 11240 ms (measured frames only). A 2D angle from one view, so a bent knee seen head-on can read straighter than it is."
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "clip_id": "10000-19",
+ "notice": "Pixel-space tracking from one fixed camera. Not calibrated. Not a deformation, force, speed, crashworthiness or injury measurement.",
+ "inference": {
+  "kind": "offline",
+  "live_in_deployed_app": false,
+  "tool": "OpenCV 5.0.0 goodFeaturesToTrack + calcOpticalFlowPyrLK + estimateAffinePartial2D (RANSAC)",
+  "numpy": "2.5.3",
+  "human_pose_model": false
+ },
+ "video": {
+  "frames": 322,
+  "fps": 59.94,
+  "width": 1920,
+  "height": 1080,
+  "seconds": 5.372,
+  "sha256_of_downloaded_file": "ab2807583dcbdbeb4c02f2d445a2e815addf6fc2f6619050d4adcbd951e9803a",
+  "downloaded_bytes": 12562992
+ },
+ "parameters": {
+  "work_width": 960,
+  "fb_max_px": 2.0,
+  "rigid_inlier_px": 3.0,
+  "deviation_px": 8.0,
+  "deviation_min_frames": 5,
+  "vehicle_band_y_fraction": [
+   0.24,
+   0.7
+  ],
+  "max_points": 120
+ },
+ "tracking": {
+  "points_initialised": 120,
+  "points_at_end": 15,
+  "lost_by_reason": {
+   "fb_error_above_limit": 103,
+   "lk_failed": 2
+  },
+  "no_reinitialisation": true,
+  "no_interpolation": true,
+  "camera_reference_points_initial": 172,
+  "camera_reference_points_at_end": 30
+ },
+ "phases": [
+  {
+   "phase": "approach",
+   "start_ms": 1969,
+   "end_ms": 2135,
+   "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgement"
+  },
+  {
+   "phase": "barrier_contact_window",
+   "start_ms": 2135,
+   "end_ms": 2219,
+   "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgement"
+  },
+  {
+   "phase": "post_contact_in_view",
+   "start_ms": 2219,
+   "end_ms": 5355,
+   "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgement"
+  }
+ ],
+ "observations": [
+  {
+   "timestamp_ms": 1818,
+   "kind": "vehicle_enters_view",
+   "detail": "Foreground mask first covers more than 4% of the vehicle band.",
+   "method": "background difference vs frame 0",
+   "confidence": 0.9
+  },
+  {
+   "timestamp_ms": 1969,
+   "kind": "tracking_initialised",
+   "detail": "120 Shi-Tomasi corners placed on the vehicle region.",
+   "method": "cv2.goodFeaturesToTrack",
+   "confidence": 1.0
+  },
+  {
+   "timestamp_ms": 1969,
+   "kind": "camera_motion_estimate",
+   "detail": "Apparent camera motion from static background corners never exceeds 2.3 px at source scale; 0 frame(s) had no estimate.",
+   "method": "RANSAC similarity fit of barrier and target corners",
+   "confidence": 0.8
+  },
+  {
+   "timestamp_ms": 2019,
+   "kind": "tracking_loss_event",
+   "detail": "72 of 120 active points were dropped within 3 frames (forward-backward check or leaving the frame).",
+   "method": "forward-backward error and frame bounds",
+   "confidence": 1.0
+  },
+  {
+   "timestamp_ms": 2102,
+   "kind": "points_departing_rigid_fit_peak",
+   "detail": "6 of 33 tracked points sit more than 16 px (source scale) from the dominant rigid fit. Wheels, shadow edges and the aperture effect on straight edges also do this, so treat these as candidates for engineer review, not as measured deformation.",
+   "method": "RANSAC similarity fit residual, sustained over 5 frames",
+   "confidence": 0.63
+  },
+  {
+   "timestamp_ms": 2135,
+   "kind": "leading_edge_reaches_barrier",
+   "detail": "The foreground mask's leading edge first comes within 8% of frame width of the left edge, where the barrier face sits.",
+   "method": "background-difference mask column scan",
+   "confidence": 0.7
+  },
+  {
+   "timestamp_ms": 2219,
+   "kind": "rigid_fit_stops_advancing",
+   "detail": "The dominant rigid fit reaches its largest leftward translation (-1226 px from the initial frame, source scale) and then moves back 831 px by the last frame.",
+   "method": "RANSAC similarity fit translation",
+   "confidence": 0.52
+  }
+ ],
+ "mesh_edges": 343
+}

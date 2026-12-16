@@ -1,0 +1,29 @@
+{
+ "frames": 370,
+ "fps": 25.0,
+ "seconds": 14.8,
+ "coverage": {
+  "left_elbow": 0.196,
+  "right_elbow": 0.824,
+  "left_knee": 0.372,
+  "right_knee": 0.705,
+  "left_shoulder": 0.219,
+  "right_shoulder": 0.835,
+  "left_hip": 0.494,
+  "right_hip": 0.895,
+  "shoulder_line_tilt": 1.0,
+  "hip_line_tilt": 1.0,
+  "trunk_lean": 1.0
+ },
+ "phases": [],
+ "inference": {
+  "tool": "MediaPipe Pose (legacy mp.solutions.pose)",
+  "mediapipe": "0.10.21",
+  "opencv": "4.11.0",
+  "model_complexity": 1,
+  "smooth_landmarks": true,
+  "min_visibility_for_metric": 0.5,
+  "ran_on": "local CPU, offline, preprocessed; not run on the Render web service"
+ },
+ "source_sha256": "673092ef5a76edcf3aa9761010fe89c7205e187bfc7748ff0153d1456d37ba09"
+}

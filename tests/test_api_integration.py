@@ -26,7 +26,7 @@ async def run_sample(client, hdr, info, sample="even_golden"):
 async def test_ready_and_health(client):
     assert (await client.get("/health")).json() == {"status": "ok"}
     r = await client.get("/ready")
-    assert r.status_code == 200 and r.json()["revision"] == "0005"
+    assert r.status_code == 200 and r.json()["revision"] == "0006"
 
 
 async def test_ready_fails_on_schema_mismatch(client, monkeypatch):

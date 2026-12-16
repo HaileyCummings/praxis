@@ -2,7 +2,7 @@
  "generated_note": "Maintained by hand; scripts/check_evidence.py verifies every file and test named in the competency map. 'Deployed: yes' means verified on the live Render service; 'replayed' means the output is a saved local run served by the live site. Release candidate verified on the live service on the date and commit recorded in docs/DEPLOYMENT_RESULTS.md. 'preprocessed' means the output was produced offline and the live site serves the saved files.",
  "rows": [
   {
-   "capability": "PostgreSQL schema, constraints, RLS, roles, Alembic 0001-0005",
+   "capability": "PostgreSQL schema, constraints, RLS, roles, Alembic 0001-0006",
    "priority": "P0",
    "implemented": "yes",
    "tested": "yes",
@@ -171,6 +171,51 @@
    "deployed": "no",
    "kind": "Roadmap",
    "notes": "Not built, no affiliation implied, humans decide."
+  },
+  {
+   "capability": "Domain registry, evidence_events, domain-aware motion route, annotations",
+   "priority": "P1",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "no",
+   "kind": "Live",
+   "notes": "Migration 0006. Tests in tests/test_domains.py (a few dozen cases). Deployed status updates after the deploy is verified."
+  },
+  {
+   "capability": "Officiate: MediaPipe landmarks, angles, evidence timeline, human review",
+   "priority": "P1",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "no",
+   "kind": "Preprocessed",
+   "notes": "One licensed adult-gymnast clip, one moving camera. Offline analysis, replayed. No scoring."
+  },
+  {
+   "capability": "Automotive: OpenCV feature tracking, pixel-space charts, human review",
+   "priority": "P1",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "no",
+   "kind": "Preprocessed",
+   "notes": "One NHTSA test, fixed camera. 15 of 120 points survive contact. Pixels only."
+  },
+  {
+   "capability": "Finite element (LS-DYNA, Abaqus) ingestion and comparison",
+   "priority": "P3",
+   "implemented": "no",
+   "tested": "no",
+   "deployed": "no",
+   "kind": "Roadmap",
+   "notes": "Not built. No simulation result is shown."
+  },
+  {
+   "capability": "Third domain (track)",
+   "priority": "P3",
+   "implemented": "no",
+   "tested": "no",
+   "deployed": "no",
+   "kind": "Roadmap",
+   "notes": "Registered as planned; no adapter."
   }
  ]
 }

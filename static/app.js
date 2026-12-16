@@ -60,7 +60,7 @@ const rk = () => "web-" + crypto.randomUUID();
 
 // ---------- router ----------
 let cleanup = () => {}, shown = null;
-const routes = { "": landing, learn, motion, field, coach, lab };
+const routes = { "": landing, learn, motion, field, coach, officiate, automotive, lab };
 async function route() {
   const h = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0];
   const name = h in routes ? h : "";
@@ -159,6 +159,7 @@ async function retrievalCompare(host, rubrics, defaultRubric, defaultQuery) {
 
 // ================================================================ landing
 async function landing(app) {
+  const [gym, auto] = await Promise.all([once("/api/public/motion/gymnastics/clips").catch(() => null), once("/api/public/motion/automotive/clips").catch(() => null)]);
   const [clips, photos, rq, tr, show, one] = await Promise.all([once("/api/public/motion/clips"), once("/api/public/food/photos"), once("/source/docs/evidence/retrieval_eval.json").catch(() => null), once("/source/docs/evidence/test_results.json").catch(() => null), once("/api/public/showcase"), once("/api/public/curated").catch(() => null)]);
   const frames = clips.clips.reduce((s, c) => s + c.frames, 0);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -189,7 +190,14 @@ async function landing(app) {
 <div class="pftx"><div class="kicker">Field</div><h2>Submit a clip, get an assessment</h2><p>Choose an athlete, an event and a licensed clip. A real API call stores the measurements in PostgreSQL and drafts an assessment for a coach. Send it twice and it is stored once.</p><span class="more">Submit a clip</span></div></a>
 <a class="pf rev" href="#/coach"><div class="pfvis coachvis"><div class="mini"><div class="mini-h"><b>Assessment draft</b> <span class="badge syn">awaiting review</span></div>${obs.slice(0, 2).map((o) => `<p><span class="fd ${esc(o.finding)}">${esc(String(o.finding).replace("_", " "))}</span> ${esc(titles[o.criterion_source_id] || o.criterion_source_id)}</p>`).join("")}<div class="mini-b"><span class="btn sm">Approve</span><span class="btn alt sm">Reject</span></div></div></div>
 <div class="pftx"><div class="kicker">Coach</div><h2>The human decides</h2><p>Drafts wait in a review inbox with their evidence. A coach approves or rejects. The original draft is kept unchanged beside the decision, and athlete history builds from approved sessions only.</p><span class="more">Review as the coach</span></div></a>
+${gym && gym.clips.length ? `<a class="pf" href="#/officiate"><div class="pfvis gym">${vid(gym.clips[0], "annotated.mp4", 'aria-hidden="true"')}</div>
+<div class="pftx"><div class="kicker">Officiate</div><h2>Evidence for the official's eye</h2><p>Real gymnastics footage, measured. Joint angles, body line and a timestamped evidence timeline appear beside the video. A qualified official decides.</p><span class="more">Open Officiate</span></div></a>` : ""}
+${auto && auto.clips.length ? `<a class="pf rev" href="#/automotive"><div class="pfvis auto">${vid(auto.clips[0], "annotated.mp4", 'aria-hidden="true"')}</div>
+<div class="pftx"><div class="kicker">Automotive</div><h2>Tracked from the footage</h2><p>A controlled barrier test from a fixed camera, with feature points tracked in pixels. No force, speed or safety claim. The engineer reviews and annotates.</p><span class="more">Open Automotive</span></div></a>` : ""}
 </section>
+<section class="oneengine" aria-label="One engine, many applications"><h2>One engine. Many applications. Human judgment at the center.</h2>
+<p style="max-width:70ch">Golf, gymnastics and vehicle tests run through the same API, PostgreSQL schema, retrieval and review transaction. Only the adapter and the criteria change. <a href="#/lab/domains">See how in the Engineering Lab.</a></p>
+<ol><li><b>Adapter</b>Pose model or feature tracker</li><li><b>Measurements</b>Timestamped, with confidence</li><li><b>Criteria</b>pgvector, scoped to a domain</li><li><b>Draft</b>Cited, or an abstention</li><li><b>Human review</b>Approve, reject, annotate</li></ol></section>
 <section class="band" id="numbers"><h2>Engineering by the numbers</h2>${legend}
 <div class="nums">
 <div><b>${frames.toLocaleString()}</b><span>video frames analysed</span><p>MediaPipe Pose on a local CPU across ${clips.clips.length} licensed clips. Every frame had a detected person. Stored, then replayed ${badge("pre")}.</p></div>
@@ -197,8 +205,8 @@ async function landing(app) {
 <div><b>${tr ? tr.passed : "n/a"}</b><span>tests passing</span><p>Run against PostgreSQL as a non-owner role, including row-level security, concurrency, idempotency and atomic review.</p></div>
 <div><b>${photos.photos.length} photos</b><span>measured with OpenCV</span><p>Classical computer vision on the pixels, plus captions from a small open model that ran offline and is replayed here ${badge("pre")}.</p></div></div>
 <p class="small muted">Details, methods and every limit are in the <a href="#/lab/docs">Engineering Lab</a>.</p></section>
-<section class="band" id="roadmap"><h2>Coming to the 2028 Olympics?</h2>
-<p class="ety">An aspiration, not a product and not a plan with any partner. The idea is evidence-assisted review for sports judged by officials: show the evidence, and <b>human officials always decide</b>. No Olympic, federation or committee affiliation exists or is implied. ${badge("road")} Nothing in this section is built.</p></section>
+<section class="band" id="roadmap"><h2>Coming to Los Angeles 2028?</h2>
+<p class="ety">Every movement matters. Every decision deserves evidence. An aspiration, not a product and not a plan with any partner: evidence for officials, who always decide. No Olympic, LA28 or federation affiliation exists or is implied. ${badge("road")} <a href="#/officiate">Read the idea on the Officiate page.</a></p></section>
 </div>`;
 }
 
@@ -572,7 +580,7 @@ function md(src) {
   flushT(); flushL(); return out.join("\n");
 }
 const stat = { yes: badge("live", "yes"), no: badge("no", "no"), partial: badge("syn", "partial"), preprocessed: badge("pre", "replayed"), pending: badge("road", "pending") };
-const OPEN_BY_DEFAULT = new Set(["sql", "selfcheck", "api", "retrieval", "bench", "arch", "case", "docs"]);   // heavy reference tables (map, status, models, limits) start collapsed
+const OPEN_BY_DEFAULT = new Set(["domains", "sql", "selfcheck", "api", "retrieval", "bench", "arch", "case", "docs"]);   // heavy reference tables (map, status, models, limits) start collapsed
 const section = (id, title, inner) => `<details class="labsec" id="lab-${id}"${OPEN_BY_DEFAULT.has(id) ? " open" : ""}><summary><h2>${title}</h2></summary><div class="secbody">${inner}</div></details>`;
 const LAB_ALIAS = { case: "journal", selfcheck: "api", status: "assurance", map: "sql", bench: "assurance", retrieval: "ai", models: "ai", limits: "docs" };
 function openSection(id, scroll = true) {
@@ -590,8 +598,9 @@ async function lab(app) {
   const [cmap, rq, lm, fid] = await Promise.all(["competency_map", "retrieval_eval", "local_models_eval", "neural_fidelity"].map((n) => once(`/source/docs/evidence/${n}.json`).catch(() => null)));
   const sm = ev.files["status_matrix.json"], tr = ev.files["test_results.json"];
   const [journal, one, walk, lim] = await Promise.all(["ENGINEERING_JOURNAL", "ONE_PAGER", "WALKTHROUGH", "LIMITATIONS"].map((n) => gfetch(`/source/docs/${n}.md`).then((r) => (r.ok ? r.text() : "")).catch(() => "")));
+  const domainsHtml = await domainsLab().catch((e) => `<div class="note warn">${esc(e.message)}</div>`);
   const bm = ((ev.database_runs.find((r) => r.kind === "benchmark") || {}).result) || null;
-  const nav = [["sql", "PostgreSQL and SQL"], ["api", "Python and FastAPI"], ["ai", "AI and retrieval"], ["assurance", "Engineering assurance"], ["arch", "System architecture"], ["journal", "Engineering journal"], ["docs", "Documentation and limits"]];
+  const nav = [["sql", "PostgreSQL and SQL"], ["api", "Python and FastAPI"], ["ai", "AI and retrieval"], ["assurance", "Engineering assurance"], ["domains", "Domains"], ["arch", "System architecture"], ["journal", "Engineering journal"], ["docs", "Documentation and limits"]];
   const assurance = `<section class="labsec"><h2>Guarantees and how each is tested ${badge("live")}</h2><p>Each row names a property, the test that fails if it breaks, and the live check that runs in your browser. The tests run against a real PostgreSQL 16 as a non-owner role, so row-level security is in force.</p><div class="scroll"><table><thead><tr><th>Property</th><th>Test</th><th>Live evidence</th></tr></thead><tbody>
 <tr><td>Idempotent submissions: the same key and body returns the stored result (<code>created=false</code>); the same key with a different payload is 409</td><td><a href="/source/tests/test_api_integration.py">test_idempotent_submission</a>, <a href="/source/tests/test_motion_sessions.py">test_same_key_*</a></td><td>Field: "Send the same request again"</td></tr>
 <tr><td>Concurrent duplicates create one row</td><td><a href="/source/tests/test_api_integration.py">test_concurrent_identical_submissions_create_one_row</a></td><td>Unique <code>(org_id, request_key)</code> constraint</td></tr>
@@ -625,6 +634,9 @@ ${section("models", `Local model runs ${badge("pre")}`, modelsHtml(lm))}
 ${assurance}
 ${section("status", "Status matrix", `<p>What exists, what has a test, and what is deployed. Generated from <a href="/source/docs/evidence/status_matrix.json">status_matrix.json</a>.</p><div class="scroll">${sm ? `<table><thead><tr><th>Capability</th><th>Implemented</th><th>Tested</th><th>Deployed</th><th>Kind</th><th>Notes and limits</th></tr></thead><tbody>${sm.rows.map((r) => `<tr><td>${esc(r.capability)}</td><td>${stat[r.implemented] || esc(r.implemented)}</td><td>${stat[r.tested] || esc(r.tested)}</td><td>${stat[r.deployed] || esc(r.deployed)}</td><td class="small">${esc(r.kind || "")}</td><td class="small">${esc(r.notes)}</td></tr>`).join("")}</tbody></table><p class="small muted">${esc(sm.generated_note)}</p>` : "Not available."}</div>`)}
 ${section("bench", `Measured results ${badge("pre")}`, benchHtml(tr, bm))}
+</div>
+<div class="labpanel" id="panel-domains" data-p="domains" role="region" aria-label="One engine, many domains" hidden>
+${section("domains", `One engine, many domains ${badge("live")}`, domainsHtml)}
 </div>
 <div class="labpanel" id="panel-arch" data-p="arch" role="region" aria-label="System architecture" hidden>
 ${section("arch", "Architecture", archSvg())}

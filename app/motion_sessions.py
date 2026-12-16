@@ -5,11 +5,14 @@ inference. It reads the stored result, writes the measurements to PostgreSQL wit
 retrieves the golf criteria by pgvector similarity, and drafts observations that cite them. The draft names no verdict:
 without a coach-approved reference there is nothing to grade against, so findings are 'unclear' and the coach decides."""
 import json
+from dataclasses import dataclass
 from functools import lru_cache
+from typing import Callable
 from pathlib import Path
 
 from psycopg.types.json import Jsonb
 
+from . import automotive, officiate
 from .assessment import Draft, Evidence, Observation, validate_references
 
 GOLF = Path(__file__).resolve().parent.parent / "static" / "media" / "golf"
@@ -106,30 +109,85 @@ def draft_for_clip(clip: dict, retrieved: list[dict], rubric: dict) -> tuple[Dra
     return Draft(observations=obs, **base), summary
 
 
+def golf_metric_rows(clip: dict) -> list[tuple]:
+    phases = clip["analysis"]["phases"]
+    return [(r["metric"], phase_at(phases, r["t_ms"]), r["value"], "degrees", r["t_ms"], METHOD, r["confidence"]) for r in clip["angles"]]
+
+
+def golf_input(clip: dict, clip_id: str) -> dict:
+    return {"clip": clip_id, "title": clip["meta"]["title"], "view": clip["meta"]["view"], "source_url": clip["meta"]["page"], "license": clip["license"]["name"],
+            "creator": clip["license"]["creator"], "preprocessed": True, "inference": clip["analysis"]["inference"], "source_sha256": clip["analysis"]["video"]["sha256_of_downloaded_file"]}
+
+
+@dataclass(frozen=True)
+class MotionDomain:
+    """Everything the shared import path needs to know about one application domain. Adding a domain is one entry here, one row in
+    the `domains` table, a rubric in app/seed_data.py and an offline analysis script; the route, the review transaction, the
+    measurements table and the retrieval code are shared."""
+    name: str
+    clips: Callable[[], tuple]
+    load: Callable[[str], dict]
+    query_for: Callable[[dict], str]
+    draft_for: Callable[[dict, list, dict], tuple]
+    metric_rows: Callable[[dict], list]
+    event_rows: Callable[[dict], list]
+    input_doc: Callable[[dict, str], dict]
+    pin: tuple = ()
+    k: int = 7
+
+
+DOMAINS: dict[str, MotionDomain] = {
+    "golf": MotionDomain("golf", lambda: CLIP_IDS, load_clip, query_for_clip, draft_for_clip, golf_metric_rows, lambda clip: [], golf_input),
+    "gymnastics": MotionDomain("gymnastics", lambda: officiate.CLIP_IDS, officiate.load_clip, officiate.query_for_clip, officiate.draft_for_clip,
+                               officiate.metric_rows, officiate.event_rows, officiate.input_doc, officiate.PIN, 8),
+    "automotive": MotionDomain("automotive", lambda: automotive.CLIP_IDS, automotive.load_clip, automotive.query_for_clip, automotive.draft_for_clip,
+                               automotive.metric_rows, automotive.event_rows, automotive.input_doc, automotive.PIN, 8),
+}
+
+
+def domain_for(name: str) -> MotionDomain:
+    d = DOMAINS.get(name)
+    if d is None:
+        raise UnsupportedDomain(name)
+    return d
+
+
+class UnsupportedDomain(ValueError):
+    pass
+
+
 async def import_clip(conn, org_id: int, sub: dict, clip_id: str, retrieve) -> dict:
-    clip = load_clip(clip_id)
+    """Shared import path for every motion domain. The domain comes from the submission's rubric, never from the caller's word alone."""
     rub = await (await conn.execute("SELECT r.id, r.domain, r.version FROM rubrics r WHERE r.id=%s", (sub["rubric_id"],))).fetchone()
-    retrieved = await retrieve(conn, sub["rubric_id"], query_for_clip(clip), k=7)
+    dom = domain_for(rub["domain"])
+    if clip_id not in dom.clips():
+        raise UnknownClip(clip_id)
+    clip = dom.load(clip_id)
+    retrieved = await retrieve(conn, sub["rubric_id"], dom.query_for(clip), k=dom.k, pin=dom.pin)
     rubric = {"id": rub["id"], "domain": rub["domain"], "version": rub["version"]}
-    draft, summary = draft_for_clip(clip, retrieved, rubric)
+    draft, summary = dom.draft_for(clip, retrieved, rubric)
     validate_references(draft, {r["source_id"] for r in retrieved})
     doc = draft.model_dump(mode="json")
     doc["measurements"] = summary
     doc["retrieved"] = [{"source_id": r["source_id"], "title": r["source_title"], "similarity": round(float(r["similarity"]), 4)} for r in retrieved]
-    doc["input"] = {"clip": clip_id, "title": clip["meta"]["title"], "view": clip["meta"]["view"], "source_url": clip["meta"]["page"], "license": clip["license"]["name"],
-                    "creator": clip["license"]["creator"], "preprocessed": True, "inference": clip["analysis"]["inference"], "source_sha256": clip["analysis"]["video"]["sha256_of_downloaded_file"]}
-    doc["phases"] = clip["analysis"]["phases"]
+    doc["input"] = dom.input_doc(clip, clip_id)
+    doc["domain"] = rub["domain"]
+    doc["phases"] = clip["analysis"].get("phases", [])
     row = await (await conn.execute(
         """INSERT INTO assessments (org_id, submission_id, ai_draft, abstained) VALUES (%s,%s,%s,%s)
            ON CONFLICT (org_id, submission_id) DO UPDATE SET org_id = assessments.org_id RETURNING id, (xmax = 0) AS inserted""",
         (org_id, sub["id"], Jsonb(doc), draft.abstain))).fetchone()
-    inserted = 0
+    inserted = events = 0
     if row["inserted"] and not draft.abstain:
-        phases = clip["analysis"]["phases"]
-        rows = [(org_id, row["id"], r["metric"], phase_at(phases, r["t_ms"]), r["value"], "degrees", r["t_ms"], METHOD, r["confidence"], "measured") for r in clip["angles"]]
+        rows = [(org_id, row["id"], m, ph, v, unit, t, method, conf, "measured") for (m, ph, v, unit, t, method, conf) in dom.metric_rows(clip)]
         async with conn.cursor() as cur:
             await cur.executemany(
                 """INSERT INTO metrics (org_id, assessment_id, metric, phase, value, unit, timestamp_ms, method, confidence, source)
                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""", rows)
-        inserted = len(rows)
-    return {"assessment_id": row["id"], "abstained": draft.abstain, "metrics_inserted": inserted}
+            ev = [(org_id, row["id"], t, kind, detail, method, conf) for (t, kind, detail, method, conf) in dom.event_rows(clip)]
+            if ev:
+                await cur.executemany(
+                    """INSERT INTO evidence_events (org_id, assessment_id, timestamp_ms, kind, detail, method, confidence, source)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,'machine')""", ev)
+        inserted, events = len(rows), len(ev)
+    return {"assessment_id": row["id"], "abstained": draft.abstain, "metrics_inserted": inserted, "events_inserted": events, "domain": rub["domain"]}

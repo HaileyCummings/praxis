@@ -1,0 +1,87 @@
+{
+ "license": {
+  "name": "United States Department of Transportation public information (NHTSA Vehicle Crash Test Database)",
+  "url": "https://www.nhtsa.gov/about-nhtsa/terms-use",
+  "dataset_label": "http://www.usa.gov/publicdomain/label/1.0/",
+  "creator": "NHTSA, test performed by KARCO Engineering under NHTSA's New Car Assessment Program",
+  "attribution_required": false,
+  "attribution_given": "Source: NHTSA Vehicle Crash Test Database, test 10000, camera 19. Credited anyway.",
+  "terms_summary": "NHTSA's terms of use describe the information on its site as public information that may be distributed or copied. The terms add that items from third parties can carry their own rights, so each asset is checked separately.",
+  "asset_check": "Test 10000 was run by NHTSA's contractor for NCAP and published by NHTSA in its crash test database. The frames show the test vehicle, a barrier, instrumented dummies and an NHTSA 'safercar.gov' label. They show no third-party logo, no identifiable person and no real-world crash.",
+  "limits_noted": [
+   "No partnership with, or endorsement by, Mazda or any manufacturer is implied. The vehicle is named only because NHTSA publishes it that way.",
+   "No NHTSA endorsement is implied. NHTSA did not review or approve this analysis.",
+   "Nothing here is an NHTSA, NCAP or star-rating result."
+  ],
+  "checked_on": "2026-12-16",
+  "subject_note": "Controlled laboratory test with instrumented crash-test dummies. No people were in the vehicle and no real-world incident is shown."
+ },
+ "clips": [
+  {
+   "id": "10000-19",
+   "title": "Full-frontal barrier test, fixed side camera",
+   "view": "fixed camera, left side of the vehicle, filming the barrier face (NHTSA camera 19, \"Real Time Left View of Impact\")",
+   "page": "https://www.nhtsa.gov/research-data/vehicle-crash-test-database",
+   "record_api": "https://nrd.api.nhtsa.dot.gov/nhtsa/vehicle/api/v1/vehicle-database-test-results/test-no/10000",
+   "media_api": "https://nrd.api.nhtsa.dot.gov/nhtsa/vehicle/api/v1/vehicle-database-test-results/get-multimedia-files/10000",
+   "published_test_metadata": {
+    "test_no": 10000,
+    "reference": "M20175403",
+    "type": "NEW CAR ASSESSMENT TEST",
+    "date": "2016-12-12",
+    "configuration": "VEHICLE INTO BARRIER",
+    "performer": "KARCO ENGINEERING",
+    "vehicle": "2017 Mazda3 4-door sedan, as published",
+    "published_closing_speed_kmh": 56.65,
+    "published_test_weight_kg": 1505,
+    "note": "These values are copied from NHTSA's record. Praxis does not measure speed or weight."
+   },
+   "source_file": "v10000C019.mp4 (NHTSA transcoded copy of the original WMV)",
+   "dir": "/static/media/automotive/10000-19",
+   "frames": 322,
+   "fps": 59.94,
+   "seconds": 5.372,
+   "tracking": {
+    "points_initialised": 120,
+    "points_at_end": 15,
+    "lost_by_reason": {
+     "fb_error_above_limit": 103,
+     "lk_failed": 2
+    },
+    "no_reinitialisation": true,
+    "no_interpolation": true,
+    "camera_reference_points_initial": 172,
+    "camera_reference_points_at_end": 30
+   },
+   "phases": [
+    {
+     "phase": "approach",
+     "start_ms": 1969,
+     "end_ms": 2135,
+     "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgement"
+    },
+    {
+     "phase": "barrier_contact_window",
+     "start_ms": 2135,
+     "end_ms": 2219,
+     "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgement"
+    },
+    {
+     "phase": "post_contact_in_view",
+     "start_ms": 2219,
+     "end_ms": 5355,
+     "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgement"
+    }
+   ],
+   "files": {
+    "source": "source.mp4",
+    "annotated": "annotated.mp4",
+    "points": "points.mp4",
+    "tracks": "tracks.json",
+    "series": "series.json",
+    "analysis": "analysis.json"
+   },
+   "processing": "offline, OpenCV feature tracking (scripts/analyze_vehicle_footage.py); the deployed app imports the stored measurements and never runs this"
+  }
+ ]
+}

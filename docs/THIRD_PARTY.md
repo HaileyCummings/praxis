@@ -18,3 +18,7 @@ Notes:
 - The Pexels License doesn't require attribution. The site credits creators anyway, next to each image and clip.
 - The model weights are unmodified. SHA-256 values are in the model's `NOTICE.md` and in `docs/evidence/local_models_eval.json`.
 - No Olympic, federation, or committee affiliation is implied anywhere in this project.
+
+## Media added with the domain expansion
+- Gymnastics clip 6572845 by Tima Miroshnichenko, Pexels License (https://www.pexels.com/license/), checked December 16, 2026.
+- NHTSA Vehicle Crash Test Database, test 10000, camera 19. NHTSA's terms of use describe its site content as public information; third-party content can carry its own rights, and this asset showed none. Checked December 16, 2026. No NHTSA or manufacturer endorsement is implied.

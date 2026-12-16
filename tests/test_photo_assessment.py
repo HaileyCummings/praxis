@@ -145,6 +145,6 @@ async def test_public_showcase_lists_real_media_records(client):
     assert r.status_code == 200
     body = r.json()
     refs = [x["media_ref"] for x in body["records"]]
-    assert sum(x.startswith("sample:photo:") for x in refs) == 6 and sum(x.startswith("clip:") for x in refs) == 2
+    assert sum(x.startswith("sample:photo:") for x in refs) == 6 and {"clip:6541665", "clip:6541842", "clip:10000-19"} <= {x for x in refs if x.startswith("clip:")}
     assert all(x["reviewer"] == "curated-coach (synthetic)" for x in body["records"])
     assert "synthetic" in body["note"]

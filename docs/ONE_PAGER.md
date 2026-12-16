@@ -10,7 +10,7 @@ Praxis measures what a camera can show, then routes the evidence to a human. A g
 
 | Claim | Evidence |
 |---|---|
-| PostgreSQL: row-level security, migrations 0001-0005, window and CTE queries, atomic review | Non-owner-role test suite; SQL lab on the site |
+| PostgreSQL: row-level security, migrations 0001-0006, window and CTE queries, atomic review | Non-owner-role test suite; SQL lab on the site |
 | FastAPI: typed contracts, idempotency, durable job queue, readiness | OpenAPI docs; Lab self-check runs the main path from the visitor's browser |
 | Real motion analysis: MediaPipe on two licensed clips, 574 frames, a person detected in every frame | `static/media/golf/`, `scripts/analyze_golf_footage.py` |
 | Neural retrieval: MiniLM int8 ONNX, 384-d, pgvector HNSW | recall@1 0.82 vs 0.53 lexical on 60 author-written queries (intervals in `retrieval_eval.json`) |

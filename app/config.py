@@ -2,7 +2,7 @@
 import os
 from dataclasses import dataclass
 
-HEAD_REVISION = "0005"  # the Alembic head this build expects; /ready fails if the database differs
+HEAD_REVISION = "0006"  # the Alembic head this build expects; /ready fails if the database differs
 
 
 @dataclass(frozen=True)
