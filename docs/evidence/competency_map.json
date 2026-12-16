@@ -356,6 +356,54 @@
     }
    ],
    "limits": "The small instruction model fails most checks; its text is never shown as feedback."
+  },
+  {
+   "skill": "Delivery guarantees: idempotency, atomic review, isolation, injection handling",
+   "code": [
+    {
+     "path": "app/main.py",
+     "label": "idempotent POST /v1/submissions and /v1/motion/sessions, 409 on a changed payload"
+    },
+    {
+     "path": "app/sqllab.py",
+     "label": "read-only, bound-parameter queries"
+    },
+    {
+     "path": "migrations/sql/0001_core.sql",
+     "label": "UNIQUE (org_id, request_key), reviews UNIQUE, RLS"
+    }
+   ],
+   "evidence": [
+    {
+     "path": "tests/test_motion_sessions.py",
+     "label": "test_same_key_same_payload_returns_existing_result_without_new_rows"
+    },
+    {
+     "path": "tests/test_motion_sessions.py",
+     "label": "test_same_key_materially_different_payload_is_409_and_changes_nothing"
+    },
+    {
+     "path": "tests/test_api_integration.py",
+     "label": "test_concurrent_review_exactly_one_wins"
+    },
+    {
+     "path": "tests/test_api_integration.py",
+     "label": "test_concurrent_identical_submissions_create_one_row"
+    },
+    {
+     "path": "tests/test_api_integration.py",
+     "label": "test_cross_tenant_denial"
+    },
+    {
+     "path": "tests/test_api_integration.py",
+     "label": "test_sql_injection_attempt_is_inert"
+    },
+    {
+     "path": "docs/SECURITY.md",
+     "label": "which layer rejects injection-style parameters"
+    }
+   ],
+   "limits": "Single instance. The edge filter that blocks injection-style strings with a 403 belongs to the hosting provider, not to this code; the application rejects the same input with 422 on its own."
   }
  ]
 }

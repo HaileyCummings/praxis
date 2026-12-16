@@ -348,6 +348,9 @@ async def test_sql_injection_attempt_is_inert(client, su_sql):
     assert su_sql.execute("SELECT count(*) FROM athletes").fetchone()[0] > 0
     r = await client.get("/api/public/sql/trend_cte_window", params={"athlete_id": "2 OR 1=1"})
     assert r.status_code == 422                                   # typed as int: never reaches SQL
+    r = await client.get("/api/public/sql/trend_cte_window", params={"athlete_id": "1; DROP TABLE submissions"})
+    assert r.status_code == 422                                   # the application rejects it itself, with or without an edge filter in front
+    assert su_sql.execute("SELECT count(*) FROM submissions").fetchone()[0] >= 0
 
 
 async def test_public_surface_cannot_write(client, database):
@@ -403,3 +406,11 @@ async def test_cannot_use_another_tenants_private_rubric(client, su_sql):
     rid = su_sql.execute("INSERT INTO rubrics (org_id, domain, version, title) VALUES (%s,'culinary',77,'private') RETURNING id", (org,)).fetchone()[0]
     assert (await client.post("/v1/submissions", headers=hdr, json={"rubric_id": rid, "request_key": key()})).status_code == 422
     assert (await client.post("/v1/knowledge/search", headers=hdr, json={"rubric_id": rid, "query": "anything"})).json() == []
+
+
+async def test_sql_catalog_default_athlete_returns_populated_trend(client):
+    cat = (await client.get("/api/public/sql")).json()
+    trend = next(q for q in cat if q["name"] == "trend_cte_window")
+    default = trend["defaults"]["athlete_id"]
+    r = await client.get("/api/public/sql/trend_cte_window", params={"athlete_id": default})
+    assert r.status_code == 200 and len(r.json()["rows"]) >= 6

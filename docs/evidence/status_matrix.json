@@ -1,5 +1,5 @@
 {
- "generated_note": "Maintained by hand; scripts/check_evidence.py verifies every file and test named in the competency map. 'Deployed: yes' means verified on the live Render service; 'replayed' means the output is a saved local run served by the live site. Verified on the live service on December 15, 2026 (commit 4c5f80d). 'preprocessed' means the output was produced offline and the live site serves the saved files.",
+ "generated_note": "Maintained by hand; scripts/check_evidence.py verifies every file and test named in the competency map. 'Deployed: yes' means verified on the live Render service; 'replayed' means the output is a saved local run served by the live site. Release candidate verified on the live service on the date and commit recorded in docs/DEPLOYMENT_RESULTS.md. 'preprocessed' means the output was produced offline and the live site serves the saved files.",
  "rows": [
   {
    "capability": "PostgreSQL schema, constraints, RLS, roles, Alembic 0001-0005",
@@ -54,6 +54,15 @@
    "deployed": "yes",
    "kind": "Live",
    "notes": "Exactly one of N concurrent reviews wins. Mutation check shows which layer carries the guarantee."
+  },
+  {
+   "capability": "Idempotency: same key and same payload returns the stored result; same key with a different payload returns 409",
+   "priority": "P0",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "yes",
+   "kind": "Live",
+   "notes": "Covers photo submissions and motion sessions (rubric, athlete, clip and event are compared). Regression tests assert that no rows are added and nothing changes on a 409."
   },
   {
    "capability": "Benchmark: EXPLAIN (ANALYZE, BUFFERS) before and after an index; exact vs HNSW",

@@ -1,6 +1,6 @@
 {
-  "run_at": "December 16, 2026 01:50 UTC",
-  "passed": 91,
+  "run_at": "December 16, 2026 06:15 UTC",
+  "passed": 135,
   "failed": 0,
   "environment": {
     "postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
@@ -10,7 +10,11 @@
   "suites": [
     {
       "name": "test_api_integration",
-      "passed": 48
+      "passed": 49
+    },
+    {
+      "name": "test_generation_checks",
+      "passed": 6
     },
     {
       "name": "test_jobs",
@@ -21,11 +25,23 @@
       "passed": 29
     },
     {
+      "name": "test_motion_sessions",
+      "passed": 13
+    },
+    {
+      "name": "test_neural_retrieval",
+      "passed": 10
+    },
+    {
+      "name": "test_photo_assessment",
+      "passed": 14
+    },
+    {
       "name": "test_units",
       "passed": 10
     }
   ],
-  "stability": "3 consecutive full runs: 91 passed/0 failed, 91 passed/0 failed, 91 passed/0 failed",
+  "stability": "3 consecutive full runs: 135 passed/0 failed, 135 passed/0 failed, 135 passed/0 failed",
   "mutations": [
     {
       "change": "Visibility check '<' changed to '<=' in motion.angle_records",
@@ -50,8 +66,8 @@
   ],
   "mutations_recorded": "by hand during the build, not by this script",
   "not_covered": [
-    "MediaPipe detection accuracy on real footage (no licensed clip)",
-    "Render free-tier behaviour (not deployed)",
-    "Browser rendering (checked separately, see docs/DEPLOYMENT_RESULTS.md)"
+    "MediaPipe accuracy on footage beyond the two sample clips",
+    "Render free-tier behaviour (checked by the live self-check and recorded in docs/DEPLOYMENT_RESULTS.md)",
+    "Browser rendering (checked separately with a headless browser and in the deployed site)"
   ]
 }

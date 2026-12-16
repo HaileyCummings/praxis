@@ -146,8 +146,18 @@ async def status(request: Request):
 
 
 @app.get("/api/public/sql", tags=["public"], dependencies=[Depends(public_limit)])
-async def sql_catalog():
-    return [{"name": k, "embedder": v.get("embedder"), **{x: v[x] for x in ("title", "explains", "params", "sql")}} for k, v in QUERIES.items()]
+async def sql_catalog(request: Request):
+    """The curated queries plus `defaults`: parameter values that return populated rows, chosen from the data
+    (the curated athlete with the most approved, measured sessions) rather than hard-coded."""
+    async with request.app.state.db.tx(readonly=True, timeout_ms=3000) as c:
+        org = (await (await c.execute("SELECT curated_org_id() AS id")).fetchone())["id"]
+        await c.execute("SELECT set_config('app.org_id', %s, true)", (str(org),))
+        best = await (await c.execute(
+            """SELECT s.athlete_id FROM submissions s JOIN assessments a ON a.org_id = s.org_id AND a.submission_id = s.id
+               WHERE a.status = 'approved' AND s.athlete_id IS NOT NULL AND EXISTS (SELECT 1 FROM metrics m WHERE m.assessment_id = a.id)
+               GROUP BY s.athlete_id ORDER BY count(*) DESC, s.athlete_id LIMIT 1""")).fetchone()
+    defaults = {"athlete_id": best["athlete_id"]} if best else {}
+    return [{"name": k, "embedder": v.get("embedder"), "defaults": defaults, **{x: v[x] for x in ("title", "explains", "params", "sql")}} for k, v in QUERIES.items()]
 
 
 @app.get("/api/public/sql/{name}", tags=["public"], dependencies=[Depends(public_limit)])
@@ -300,8 +310,8 @@ async def add_athlete(a: AthleteIn, p: Principal = Depends(require("coach")), db
 
 @app.post("/v1/submissions", tags=["v1"])
 async def submit(s: SubmissionIn, request: Request, p: Principal = Depends(require("submitter", "coach")), db: Db = Depends(dbc)):
-    """Idempotent on (organization, request_key): the same key with the same body returns the original row;
-    with a different body it is a 409."""
+    """Idempotent on (organization, request_key): the same key with the same body returns the original row
+    (`created=false`); the same key with a different body (rubric, athlete or sample) is a 409."""
     async with db.tx(p.org_id) as c:
         if p.sandbox:
             n = (await (await c.execute("SELECT count(*) AS n FROM submissions")).fetchone())["n"]
@@ -333,7 +343,8 @@ async def submit(s: SubmissionIn, request: Request, p: Principal = Depends(requi
 async def motion_session(m: MotionIn, p: Principal = Depends(require("submitter", "coach")), db: Db = Depends(dbc)):
     """Record a motion-analysis session for an athlete from a licensed sample clip. Inference ran offline; this call writes the
     measured angles (method, confidence, phase, source), retrieves golf criteria with pgvector and stores a cited draft for coach review.
-    Idempotent on (organization, request_key)."""
+    Idempotent on (organization, request_key): the same key and body returns the stored result (`created=false`);
+    the same key with a different rubric, athlete, clip or event label is a 409."""
     media_ref = f"clip:{m.clip_id}"
     async with db.tx(p.org_id) as c:
         if p.sandbox:
@@ -352,7 +363,7 @@ async def motion_session(m: MotionIn, p: Principal = Depends(require("submitter"
         created = row is not None
         if row is None:
             row = await (await c.execute("SELECT * FROM submissions WHERE request_key=%s", (m.request_key,))).fetchone()
-            if (row["rubric_id"], row["athlete_id"], row["media_ref"]) != (m.rubric_id, m.athlete_id, media_ref):
+            if (row["rubric_id"], row["athlete_id"], row["media_ref"], row["event_label"]) != (m.rubric_id, m.athlete_id, media_ref, m.event):
                 raise HTTPException(409, "Idempotency key reused with a different payload")
         res = await motion_sessions.import_clip(c, p.org_id, row, m.clip_id, jobs.retrieve)
     return {"submission": row, "created": created, **res}
@@ -508,7 +519,8 @@ async def source(path: str):
     inside = ROOT in p.parents
     top_ok = p.parent == ROOT and p.name in SOURCE_TOP
     dir_ok = inside and p.relative_to(ROOT).parts[0] in SOURCE_DIRS and p.suffix in SOURCE_EXT and "evidence_private" not in p.parts
-    if not (p.is_file() and (top_ok or dir_ok)) or p.name.startswith(".env"):
+    notice_ok = inside and p.relative_to(ROOT).parts[0] == "models" and p.name == "NOTICE.md"   # model licence notices only, never weights or tokenizers
+    if not (p.is_file() and (top_ok or dir_ok or notice_ok)) or p.name.startswith(".env"):
         raise HTTPException(404, "Not found")
     return FileResponse(p, media_type="text/plain; charset=utf-8", headers={"X-Content-Type-Options": "nosniff"})
 

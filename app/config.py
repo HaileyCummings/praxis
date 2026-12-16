@@ -11,7 +11,7 @@ class Settings:
     demo_ttl_minutes: int = 120
     demo_cap: int = 40                 # live sandboxes; keeps a 1 GB free database bounded
     demo_actions_max: int = 150        # per sandbox
-    public_rate_per_min: int = 90      # per client IP, public endpoints
+    public_rate_per_min: int = 240     # per client IP, public endpoints
     session_rate_per_hour: int = 15    # new sandboxes per client IP
     pool_max: int = 5
     run_worker: bool = True
@@ -27,7 +27,7 @@ def load() -> Settings:
         demo_ttl_minutes=g("DEMO_TTL_MINUTES", 120),
         demo_cap=g("DEMO_CAP", 40),
         demo_actions_max=g("DEMO_ACTIONS_MAX", 150),
-        public_rate_per_min=g("PUBLIC_RATE_PER_MIN", 90),
+        public_rate_per_min=g("PUBLIC_RATE_PER_MIN", 240),
         session_rate_per_hour=g("SESSION_RATE_PER_HOUR", 15),
         pool_max=g("POOL_MAX", 5),
         run_worker=os.environ.get("RUN_WORKER", "1") == "1",

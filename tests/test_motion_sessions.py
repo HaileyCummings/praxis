@@ -134,3 +134,61 @@ async def test_sandbox_motion_sessions_are_capped(client):
         assert r.status_code == 200, r.text
     r = await client.post("/v1/motion/sessions", headers=hdr, json={"rubric_id": info["rubric_ids"]["golf"], "athlete_id": info["athlete_ids"][0], "clip_id": "6541842", "request_key": "cap-0007-aaaa"})
     assert r.status_code == 429
+
+
+# ---- idempotency semantics (release candidate) ----------------------------------------------------------------
+import pytest_asyncio
+
+
+@pytest_asyncio.fixture(scope="module")
+async def idem_sandbox(client):
+    return await new_sandbox(client, "10.0.9.20")   # one sandbox shared by the idempotency tests: the suite runs close to the live-sandbox cap
+
+
+async def test_same_key_same_payload_returns_existing_result_without_new_rows(client, su_sql, idem_sandbox):
+    hdr, info = idem_sandbox
+    body = {"rubric_id": info["rubric_ids"]["golf"], "athlete_id": info["athlete_ids"][0], "clip_id": "6541665", "request_key": "idem-same-0001", "event": "Round one"}
+    a = await client.post("/v1/motion/sessions", headers=hdr, json=body)
+    b = await client.post("/v1/motion/sessions", headers=hdr, json=body)
+    assert a.status_code == 200 and b.status_code == 200
+    assert a.json()["created"] is True and b.json()["created"] is False
+    assert a.json()["assessment_id"] == b.json()["assessment_id"]
+    aid = a.json()["assessment_id"]
+    assert su_sql.execute("SELECT count(*) FROM submissions WHERE request_key=%s", ("idem-same-0001",)).fetchone()[0] == 1
+    assert su_sql.execute("SELECT count(*) FROM assessments WHERE id=%s", (aid,)).fetchone()[0] == 1
+    first = su_sql.execute("SELECT count(*) FROM metrics WHERE assessment_id=%s", (aid,)).fetchone()[0]
+    assert first == a.json()["metrics_inserted"]
+
+
+async def test_same_key_materially_different_payload_is_409_and_changes_nothing(client, su_sql, idem_sandbox):
+    hdr, info = idem_sandbox
+    for n, change in enumerate([{"event": "A different event"}, {"event": None}, {"clip_id": "6541842"}, {"athlete_slot": 1}]):
+        k = f"idem-diff-{n}-" + uuid.uuid4().hex[:8]
+        body = {"rubric_id": info["rubric_ids"]["golf"], "athlete_id": info["athlete_ids"][0], "clip_id": "6541665", "request_key": k, "event": "Round one"}
+        first = await client.post("/v1/motion/sessions", headers=hdr, json=body)
+        if first.status_code == 429:      # sandbox motion-session cap (6) reached: the cap itself is tested elsewhere
+            break
+        assert first.status_code == 200, first.text
+        n_before = su_sql.execute("SELECT count(*) FROM metrics WHERE assessment_id=%s", (first.json()["assessment_id"],)).fetchone()[0]
+        altered = {**body}
+        if "athlete_slot" in change:
+            altered["athlete_id"] = info["athlete_ids"][change["athlete_slot"]]
+        else:
+            altered.update(change)
+        r = await client.post("/v1/motion/sessions", headers=hdr, json=altered)
+        assert r.status_code == 409, (change, r.text)
+        assert su_sql.execute("SELECT count(*) FROM submissions WHERE request_key=%s", (k,)).fetchone()[0] == 1
+        assert su_sql.execute("SELECT count(*) FROM metrics WHERE assessment_id=%s", (first.json()["assessment_id"],)).fetchone()[0] == n_before
+    else:
+        return
+    raise AssertionError("the sandbox motion-session cap stopped the test before all variants ran")
+
+
+async def test_photo_submission_same_key_different_sample_is_409(client, idem_sandbox):
+    hdr, info = idem_sandbox
+    k = key()
+    body = {"rubric_id": info["rubric_ids"]["culinary"], "athlete_id": info["athlete_ids"][0], "request_key": k, "sample": "even_golden"}
+    assert (await client.post("/v1/submissions", headers=hdr, json=body)).status_code == 200
+    again = await client.post("/v1/submissions", headers=hdr, json=body)
+    assert again.status_code == 200 and again.json()["created"] is False
+    assert (await client.post("/v1/submissions", headers=hdr, json={**body, "sample": "burnt"})).status_code == 409

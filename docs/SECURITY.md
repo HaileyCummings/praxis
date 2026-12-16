@@ -20,6 +20,26 @@ Public access has no login, so safety comes from what an anonymous caller can re
 - **Source route:** `/source/{path}` serves an allowlist of repository files, read-only.
 - **No billable calls:** There is no hosted model call in the code path.
 
+## Injection-style parameters: which layer rejects what
+
+Checked December 16, 2026 against the live deployment with `curl`, comparing response headers.
+
+| Request | Response | Layer |
+| --- | --- | --- |
+| `athlete_id=abc` | 422 JSON from the application (`x-render-origin-server: uvicorn`) | FastAPI: the parameter is typed `int`, so a non-integer never reaches SQL |
+| `athlete_id=1; DROP TABLE submissions` | 403 HTML page titled "Blocked", with no `x-render-origin-server` header | The Cloudflare edge in front of Render. The request is stopped before it reaches the application |
+| `athlete_id=1 OR 1=1` | Same 403 page | Same edge filter |
+| `athlete_id=1` | 200 with rows | Application |
+
+The application does not depend on the edge filter. Behind it, four controls make a SQL string inert even if it arrives:
+
+1. Typed parameters: `athlete_id` and `rubric_id` are integers, so the string form is a 422 (tests: `test_sql_injection_attempt_is_inert`).
+2. Bound parameters: values are passed to PostgreSQL separately and never concatenated into the SQL text. The SQL text itself comes from `app/sqllab.py`, not from the request.
+3. A `READ ONLY` transaction with a 3 second statement timeout.
+4. A runtime database role without table-creation or ownership rights, plus row-level security on tenant tables.
+
+We didn't change anything to make the edge answer 422. A 403 from the edge and a 422 from the application are both correct rejections. Running the app directly (local or in CI) gives 422 for these inputs.
+
 ## Known limits
 
 - The rate limiter and worker run in one process. That is correct for a single free instance and not for several.
