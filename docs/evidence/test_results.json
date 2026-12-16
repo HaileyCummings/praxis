@@ -1,0 +1,57 @@
+{
+  "run_at": "December 16, 2026 01:50 UTC",
+  "passed": 91,
+  "failed": 0,
+  "environment": {
+    "postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "pgvector": "0.8.0",
+    "python": "3.12.3"
+  },
+  "suites": [
+    {
+      "name": "test_api_integration",
+      "passed": 48
+    },
+    {
+      "name": "test_jobs",
+      "passed": 4
+    },
+    {
+      "name": "test_motion",
+      "passed": 29
+    },
+    {
+      "name": "test_units",
+      "passed": 10
+    }
+  ],
+  "stability": "3 consecutive full runs: 91 passed/0 failed, 91 passed/0 failed, 91 passed/0 failed",
+  "mutations": [
+    {
+      "change": "Visibility check '<' changed to '<=' in motion.angle_records",
+      "result": "Caught: 1 test failed (boundary test)."
+    },
+    {
+      "change": "Removed the status='draft' guard from the review UPDATE",
+      "result": "Not caught on its own, by design: UNIQUE (org_id, assessment_id) on reviews independently rejects a second review and rolls the transaction back. The guard is defense in depth."
+    },
+    {
+      "change": "Removed the status guard AND the UNIQUE constraint on reviews",
+      "result": "Caught: the concurrent-review test failed (12 requests returned 200, expected 1)."
+    },
+    {
+      "change": "Removed the per-transaction tenant setting (app.org_id)",
+      "result": "Caught: tenant tests errored immediately."
+    },
+    {
+      "change": "Disabled the 'cited source was retrieved' validator",
+      "result": "Caught: 1 test failed."
+    }
+  ],
+  "mutations_recorded": "by hand during the build, not by this script",
+  "not_covered": [
+    "MediaPipe detection accuracy on real footage (no licensed clip)",
+    "Render free-tier behaviour (not deployed)",
+    "Browser rendering (checked separately, see docs/DEPLOYMENT_RESULTS.md)"
+  ]
+}

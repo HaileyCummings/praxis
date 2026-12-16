@@ -1,0 +1,269 @@
+{
+  "note": "Every path and test name is verified by scripts/check_evidence.py.",
+  "skills": [
+    {
+      "skill": "PostgreSQL",
+      "code": [
+        {
+          "path": "migrations/sql/0001_core.sql",
+          "label": "schema, RLS, triggers"
+        },
+        {
+          "path": "migrations/sql/0002_roles_and_functions.sql",
+          "label": "roles, SECURITY DEFINER"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_row_level_security_in_sql_itself"
+        },
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_concurrent_review_exactly_one_wins"
+        },
+        {
+          "path": "docs/evidence/benchmark.json",
+          "label": "benchmark plans"
+        }
+      ],
+      "limits": "Tested on PostgreSQL 16.16 locally, not on Render's managed instance."
+    },
+    {
+      "skill": "SQL",
+      "code": [
+        {
+          "path": "app/sqllab.py",
+          "label": "curated queries"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_trends_cte_window_matches_hand_computation"
+        },
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_curated_sql_runs_and_plans"
+        }
+      ],
+      "limits": "Curated, read-only. No arbitrary SQL by design."
+    },
+    {
+      "skill": "FastAPI",
+      "code": [
+        {
+          "path": "app/main.py",
+          "label": "routes, dependencies, error mapping"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_unknown_rubric_is_422_not_500"
+        },
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_malformed_submission_rejected"
+        },
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_keyset_pagination"
+        }
+      ],
+      "limits": "Single instance; in-process rate limiter."
+    },
+    {
+      "skill": "Python",
+      "code": [
+        {
+          "path": "app/assessment.py",
+          "label": "Pydantic models, validators"
+        },
+        {
+          "path": "app/jobs.py",
+          "label": "async queue"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_units.py",
+          "label": "unit tests"
+        },
+        {
+          "path": "docs/evidence/test_results.json",
+          "label": "test results"
+        }
+      ],
+      "limits": ""
+    },
+    {
+      "skill": "Embeddings",
+      "code": [
+        {
+          "path": "app/embeddings.py",
+          "label": "local hashed n-gram embedding"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_units.py",
+          "label": "test_embedding_is_deterministic_unit_norm_and_semantic"
+        }
+      ],
+      "limits": "Lexical, not neural. Chosen because it costs $0 and needs no download."
+    },
+    {
+      "skill": "Vector search",
+      "code": [
+        {
+          "path": "migrations/sql/0001_core.sql",
+          "label": "HNSW index"
+        },
+        {
+          "path": "app/main.py",
+          "label": "knowledge search"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_knowledge_search_is_scoped_to_rubric"
+        },
+        {
+          "path": "docs/evidence/benchmark.json",
+          "label": "exact vs HNSW"
+        }
+      ],
+      "limits": "HNSW recall 0.62-0.82 on random vectors; real text embeddings cluster and typically do better, but that isn't measured here."
+    },
+    {
+      "skill": "RAG",
+      "code": [
+        {
+          "path": "app/jobs.py",
+          "label": "retrieve + draft + validate"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_pipeline_draft_then_coach_review_preserves_original"
+        },
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_coach_cannot_cite_unretrieved_source"
+        },
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_abstains_on_insufficient_evidence"
+        }
+      ],
+      "limits": "Retrieval and validation are real. No generative model writes the draft; rules do."
+    },
+    {
+      "skill": "Docker",
+      "code": [
+        {
+          "path": "Dockerfile",
+          "label": "web image"
+        },
+        {
+          "path": "compose.yaml",
+          "label": "local stack"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/DEPLOYMENT_RESULTS.md",
+          "label": "build result"
+        }
+      ],
+      "limits": "See the deployment results for whether the image was built here."
+    },
+    {
+      "skill": "Defect analysis and critical evaluation",
+      "code": [
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_unknown_rubric_is_422_not_500"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/ENGINEERING_JOURNAL.md",
+          "label": "defects, a disproved hypothesis, and mutation checks"
+        }
+      ],
+      "limits": "Written from this build's actual record."
+    },
+    {
+      "skill": "CI/CD",
+      "code": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "label": "workflow"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "docs/DEPLOYMENT_RESULTS.md",
+          "label": "status"
+        }
+      ],
+      "limits": "Written, not yet run."
+    },
+    {
+      "skill": "Computer vision",
+      "code": [
+        {
+          "path": "app/motion.py",
+          "label": "landmarks, angles, overlay"
+        },
+        {
+          "path": "app/assessment.py",
+          "label": "image observer"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_motion.py",
+          "label": "test_pipeline_angles_match_scripted_truth_and_occlusion_gap"
+        },
+        {
+          "path": "tests/test_units.py",
+          "label": "test_observer_distinguishes_samples"
+        }
+      ],
+      "limits": "No pose detection on a real athlete clip. Observer thresholds are tuned on synthetic images."
+    },
+    {
+      "skill": "Security",
+      "code": [
+        {
+          "path": "app/security.py",
+          "label": "keys, roles, rate limits"
+        },
+        {
+          "path": "migrations/sql/0001_core.sql",
+          "label": "row-level security"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_cross_tenant_denial"
+        },
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_no_secrets_in_public_payloads"
+        },
+        {
+          "path": "tests/test_api_integration.py",
+          "label": "test_sql_injection_attempt_is_inert"
+        }
+      ],
+      "limits": "No external penetration test. See docs/SECURITY.md."
+    }
+  ]
+}

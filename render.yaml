@@ -1,0 +1,26 @@
+# Render Blueprint. Free plans only; nothing here can incur charges.
+# Verified against Render's published free-tier terms on December 15, 2026 (see docs/DEPLOYMENT_RESULTS.md):
+#   - free web service: 750 instance hours per workspace per month, spins down after 15 idle minutes
+#   - free Postgres: 1 GB, expires 30 days after creation (14-day grace), pgvector via CREATE EXTENSION
+# Free web services have no pre-deploy command, so scripts/start.sh runs migrations and the idempotent seed.
+# Free tier has no background workers: the job worker runs inside the web process (RUN_WORKER=1).
+services:
+  - type: web
+    name: praxis
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: praxis-db
+          property: connectionString
+      - key: RUN_WORKER
+        value: "1"
+databases:
+  - name: praxis-db
+    plan: free
+    databaseName: praxis
+    postgresMajorVersion: "16"
+    ipAllowList: []          # private network only; no public database access

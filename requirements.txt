@@ -1,0 +1,9 @@
+# Web service runtime. Versions are the ones the test suite ran against (see docs/evidence/test_results.json).
+fastapi==0.168.1
+uvicorn==0.54.0
+psycopg[binary,pool]==3.3.10
+pydantic==2.13.5
+numpy==2.5.3
+opencv-python-headless==5.0.0.93
+alembic==1.20.1
+sqlalchemy==2.1.10

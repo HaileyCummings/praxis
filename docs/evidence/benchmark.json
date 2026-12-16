@@ -1,0 +1,184 @@
+{
+  "relational": {
+    "rows": 500000,
+    "rows_matching_predicate": 333,
+    "data_load_s": 0.5,
+    "table_size": "33 MB",
+    "index_size": "28 MB",
+    "query": "SELECT recorded_at, value FROM bench.events\n           WHERE org_id = 24 AND athlete_id = 123 AND metric = 'left_elbow'\n           ORDER BY recorded_at DESC LIMIT 30",
+    "window_query": "WITH s AS (SELECT date_trunc('month', recorded_at) AS month, avg(value) AS v FROM bench.events\n                             WHERE org_id = 24 AND athlete_id = 123 AND metric = 'left_elbow' GROUP BY 1)\n                  SELECT month, round(v::numeric,1), round((v - lag(v) OVER (ORDER BY month))::numeric,1) AS change FROM s ORDER BY month",
+    "before_index": {
+      "recent_30": {
+        "median_ms": 16.671,
+        "min_ms": 15.476,
+        "max_ms": 17.847,
+        "runs": 6,
+        "plan": [
+          "Limit  (cost=8869.88..8870.58 rows=6 width=16) (actual time=17.771..17.816 rows=30 loops=1)",
+          "  Buffers: shared hit=2930 read=1408",
+          "  ->  Gather Merge  (cost=8869.88..8870.58 rows=6 width=16) (actual time=17.770..17.811 rows=30 loops=1)",
+          "        Workers Planned: 2",
+          "        Workers Launched: 2",
+          "        Buffers: shared hit=2930 read=1408",
+          "        ->  Sort  (cost=7869.86..7869.86 rows=3 width=16) (actual time=12.977..12.979 rows=29 loops=3)",
+          "              Sort Key: recorded_at DESC",
+          "              Sort Method: top-N heapsort  Memory: 26kB",
+          "              Buffers: shared hit=2930 read=1408",
+          "              Worker 0:  Sort Method: quicksort  Memory: 27kB",
+          "              Worker 1:  Sort Method: quicksort  Memory: 27kB",
+          "              ->  Parallel Seq Scan on events  (cost=0.00..7869.83 rows=3 width=16) (actual time=0.117..12.889 rows=111 loops=3)",
+          "                    Filter: ((org_id = 24) AND (athlete_id = 123) AND (metric = 'left_elbow'::text))",
+          "                    Rows Removed by Filter: 166556",
+          "                    Buffers: shared hit=2816 read=1408",
+          "Planning Time: 0.076 ms",
+          "Execution Time: 17.847 ms"
+        ]
+      },
+      "monthly_window": {
+        "median_ms": 15.931,
+        "min_ms": 15.469,
+        "max_ms": 17.061,
+        "runs": 6,
+        "plan": [
+          "WindowAgg  (cost=8869.89..8870.97 rows=7 width=72) (actual time=15.523..15.812 rows=8 loops=1)",
+          "  Buffers: shared hit=3504 read=834",
+          "  ->  Finalize GroupAggregate  (cost=8869.89..8870.78 rows=7 width=16) (actual time=15.501..15.784 rows=8 loops=1)",
+          "        Group Key: (date_trunc('month'::text, events.recorded_at))",
+          "        Buffers: shared hit=3504 read=834",
+          "        ->  Gather Merge  (cost=8869.89..8870.64 rows=6 width=40) (actual time=15.479..15.767 rows=17 loops=1)",
+          "              Workers Planned: 2",
+          "              Workers Launched: 2",
+          "              Buffers: shared hit=3504 read=834",
+          "              ->  Partial GroupAggregate  (cost=7869.86..7869.92 rows=3 width=40) (actual time=11.339..11.354 rows=6 loops=3)",
+          "                    Group Key: (date_trunc('month'::text, events.recorded_at))",
+          "                    Buffers: shared hit=3504 read=834",
+          "                    ->  Sort  (cost=7869.86..7869.87 rows=3 width=16) (actual time=11.333..11.338 rows=111 loops=3)",
+          "                          Sort Key: (date_trunc('month'::text, events.recorded_at))",
+          "                          Sort Method: quicksort  Memory: 33kB",
+          "                          Buffers: shared hit=3504 read=834",
+          "                          Worker 0:  Sort Method: quicksort  Memory: 27kB",
+          "                          Worker 1:  Sort Method: quicksort  Memory: 27kB",
+          "                          ->  Parallel Seq Scan on events  (cost=0.00..7869.84 rows=3 width=16) (actual time=0.061..11.280 rows=111 loops=3)",
+          "                                Filter: ((org_id = 24) AND (athlete_id = 123) AND (metric = 'left_elbow'::text))",
+          "                                Rows Removed by Filter: 166556",
+          "                                Buffers: shared hit=3390 read=834",
+          "Planning Time: 0.125 ms",
+          "Execution Time: 15.852 ms"
+        ]
+      }
+    },
+    "after_index": {
+      "recent_30": {
+        "median_ms": 0.238,
+        "min_ms": 0.199,
+        "max_ms": 0.448,
+        "runs": 6,
+        "plan": [
+          "Limit  (cost=31.88..31.90 rows=7 width=16) (actual time=0.225..0.229 rows=30 loops=1)",
+          "  Buffers: shared hit=338",
+          "  ->  Sort  (cost=31.88..31.90 rows=7 width=16) (actual time=0.225..0.226 rows=30 loops=1)",
+          "        Sort Key: recorded_at DESC",
+          "        Sort Method: top-N heapsort  Memory: 26kB",
+          "        Buffers: shared hit=338",
+          "        ->  Bitmap Heap Scan on events  (cost=4.51..31.78 rows=7 width=16) (actual time=0.074..0.197 rows=333 loops=1)",
+          "              Recheck Cond: ((org_id = 24) AND (athlete_id = 123) AND (metric = 'left_elbow'::text))",
+          "              Heap Blocks: exact=333",
+          "              Buffers: shared hit=338",
+          "              ->  Bitmap Index Scan on events_lookup  (cost=0.00..4.51 rows=7 width=0) (actual time=0.038..0.038 rows=333 loops=1)",
+          "                    Index Cond: ((org_id = 24) AND (athlete_id = 123) AND (metric = 'left_elbow'::text))",
+          "                    Buffers: shared hit=5",
+          "Planning Time: 0.024 ms",
+          "Execution Time: 0.235 ms"
+        ]
+      },
+      "monthly_window": {
+        "median_ms": 0.33,
+        "min_ms": 0.316,
+        "max_ms": 0.371,
+        "runs": 6,
+        "plan": [
+          "WindowAgg  (cost=31.90..32.25 rows=7 width=72) (actual time=0.269..0.307 rows=8 loops=1)",
+          "  Buffers: shared hit=338",
+          "  ->  GroupAggregate  (cost=31.90..32.05 rows=7 width=16) (actual time=0.259..0.293 rows=8 loops=1)",
+          "        Group Key: (date_trunc('month'::text, events.recorded_at))",
+          "        Buffers: shared hit=338",
+          "        ->  Sort  (cost=31.90..31.91 rows=7 width=16) (actual time=0.254..0.266 rows=333 loops=1)",
+          "              Sort Key: (date_trunc('month'::text, events.recorded_at))",
+          "              Sort Method: quicksort  Memory: 38kB",
+          "              Buffers: shared hit=338",
+          "              ->  Bitmap Heap Scan on events  (cost=4.51..31.80 rows=7 width=16) (actual time=0.045..0.225 rows=333 loops=1)",
+          "                    Recheck Cond: ((org_id = 24) AND (athlete_id = 123) AND (metric = 'left_elbow'::text))",
+          "                    Heap Blocks: exact=333",
+          "                    Buffers: shared hit=338",
+          "                    ->  Bitmap Index Scan on events_lookup  (cost=0.00..4.51 rows=7 width=0) (actual time=0.023..0.023 rows=333 loops=1)",
+          "                          Index Cond: ((org_id = 24) AND (athlete_id = 123) AND (metric = 'left_elbow'::text))",
+          "                          Buffers: shared hit=5",
+          "Planning Time: 0.060 ms",
+          "Execution Time: 0.325 ms"
+        ]
+      }
+    },
+    "speedup_recent_30": 70.0,
+    "speedup_monthly_window": 48.3
+  },
+  "vector": {
+    "vectors": 30000,
+    "dimensions": 256,
+    "data": "uniform random synthetic vectors (worst case for ANN; real text embeddings cluster)",
+    "exact_scan": {
+      "median_ms": 16.191,
+      "min_ms": 15.6,
+      "max_ms": 16.576,
+      "runs": 6,
+      "plan": [
+        "Limit  (cost=5159.29..5159.30 rows=5 width=12) (actual time=16.085..16.087 rows=5 loops=1)",
+        "  Buffers: shared hit=4286",
+        "  ->  Sort  (cost=5159.29..5234.29 rows=30000 width=12) (actual time=16.084..16.084 rows=5 loops=1)",
+        "        Sort Key: ((embedding <=> '[0.119265616,-0.20583907,-0.3314793,0.2854982,-0.29957718,-0.36903626,-0.3846952,0.46250385,0.48881084,0.111471415,0.1598841,-0.48882097,-0.3024571,0.257232,0.38912368,0.18240076,0.35078764,-0.4389261,0.20968002,-0.0036802888,-0.023317486,-0.18252236,0.29514927,0.03875327,0.4236588,-0.1537947,-0.48487952,-0.35022485,0.09906298,-0.033529133,-0.37412047,0.11520225,0.2833385,0.31662148,-0.33582866,-0.37150627,-0.31133664,0.19422811,-0.35276476,-0.46425143,0.3077829,0.0489794,-0.16958696,0.002109766,0.11264807,0.014815867,-0.30046457,0.15750426,-0.39851716,0.4811281,-0.28047544,-0.41152063,-0.22224265,-0.490312,-0.18713772,0.23872536,-0.32037804,-0.02147922,0.42028797,0.49543458,-0.25508165,0.4192713,-0.12615478,-0.39620224,-0.28985363,0.12173092,0.08581823,-0.30719385,-0.095639735,-0.48995453,0.49686474,-0.055716246,0.40513295,-0.049124658,0.013120472,0.17629266,-0.30720747,-0.11942193,0.3383906,0.25046492,-0.061989784,-0.0049198866,0.2298739,-0.38386777,-0.27732164,-0.05286324,-0.34590685,0.28368717,-0.26611006,0.0869717,0.48224944,-0.22400069,-0.041547567,-0.47595465,-0.46770793,0.26949263,0.20067793,-0.28894037,-0.26970708,-0.43778175,0.0871467,0.12511408,0.29895163,0.20311749,-0.47168136,-0.39726806,-0.14431077,-0.05101341,0.2372492,0.08522791,-0.19401956,0.08410901,-0.319883,0.28573054,0.46973622,0.14412755,-0.41037923,0.017543137,-0.2537159,0.40341526,-0.26885659,-0.24639475,-0.48860604,-0.16981632,-0.033535004,-0.069865376,-0.17055345,-0.04491484,0.39295995,0.21100324,-0.034916133,-0.0027626753,-0.36347893,0.06270397,0.36720717,0.017021418,0.3950889,0.10941517,-0.19246843,-0.36463284,0.47061586,-0.44404793,0.46656185,-0.04885307,-0.17858037,-0.031945318,0.23343563,-0.24780399,0.3661576,-0.12587684,-0.4168771,0.03794086,0.38717616,0.17426151,-0.23543808,-0.31179726,-0.4563182,-0.4359022,-0.2932964,-0.10886115,0.23055965,-0.19545388,0.4079352,-0.036602527,-0.46809664,0.26646852,-0.082745194,-0.25819743,0.20683515,-0.49737158,-0.35456565,-0.4616456,0.4051987,-0.44309247,-0.47056615,-0.2393992,0.13473475,-0.3674234,0.30618435,0.076419294,-0.35634166,-0.081899375,0.28617662,0.30975443,-0.47559792,0.15014625,0.27149886,-0.1594967,-0.3161571,-0.14258066,0.16598338,0.4735698,-0.103636354,-0.35384312,0.37066615,-0.29962367,-0.36974737,-0.49763468,0.10606313,-0.3075924,0.30853486,0.4739837,0.05580139,0.40634888,-0.23837781,0.2544642,-0.44179213,-0.15269452,-0.4942289,0.47461158,0.1647399,-0.4376039,-0.0215348,0.36546576,0.1510868,0.37079257,-0.3114771,-0.0137449205,0.03493315,0.10466951,0.018193066,0.2552899,0.18952215,0.16475683,-0.4182326,-0.24170297,-0.28394276,0.2757312,-0.2208918,0.43657768,-0.0358181,-0.14546996,0.026293337,-0.10464901,-0.2281039,-0.18008652,-0.0056149364,0.25237644,-0.4354627,-0.48173767,0.2802627,-0.13314939,0.43427485,-0.12112704,0.43429857,0.07525039,-0.13488594,0.107525826,0.05062425,-0.12518331,0.28283888,0.33668655,0.3900224,-0.03093046,-0.11667812,0.34659886]'::vector))",
+        "        Sort Method: top-N heapsort  Memory: 25kB",
+        "        Buffers: shared hit=4286",
+        "        ->  Seq Scan on vecs  (cost=0.00..4661.00 rows=30000 width=12) (actual time=0.006..13.773 rows=30000 loops=1)",
+        "              Buffers: shared hit=4286",
+        "Planning Time: 0.065 ms",
+        "Execution Time: 16.102 ms"
+      ]
+    },
+    "hnsw": {
+      "median_ms": 0.794,
+      "min_ms": 0.725,
+      "max_ms": 1.468,
+      "runs": 6,
+      "plan": [
+        "Limit  (cost=408.96..415.18 rows=5 width=12) (actual time=0.712..0.716 rows=5 loops=1)",
+        "  Buffers: shared hit=1759",
+        "  ->  Index Scan using vecs_hnsw on vecs  (cost=408.96..37756.00 rows=30000 width=12) (actual time=0.711..0.714 rows=5 loops=1)",
+        "        Order By: (embedding <=> '[0.119265616,-0.20583907,-0.3314793,0.2854982,-0.29957718,-0.36903626,-0.3846952,0.46250385,0.48881084,0.111471415,0.1598841,-0.48882097,-0.3024571,0.257232,0.38912368,0.18240076,0.35078764,-0.4389261,0.20968002,-0.0036802888,-0.023317486,-0.18252236,0.29514927,0.03875327,0.4236588,-0.1537947,-0.48487952,-0.35022485,0.09906298,-0.033529133,-0.37412047,0.11520225,0.2833385,0.31662148,-0.33582866,-0.37150627,-0.31133664,0.19422811,-0.35276476,-0.46425143,0.3077829,0.0489794,-0.16958696,0.002109766,0.11264807,0.014815867,-0.30046457,0.15750426,-0.39851716,0.4811281,-0.28047544,-0.41152063,-0.22224265,-0.490312,-0.18713772,0.23872536,-0.32037804,-0.02147922,0.42028797,0.49543458,-0.25508165,0.4192713,-0.12615478,-0.39620224,-0.28985363,0.12173092,0.08581823,-0.30719385,-0.095639735,-0.48995453,0.49686474,-0.055716246,0.40513295,-0.049124658,0.013120472,0.17629266,-0.30720747,-0.11942193,0.3383906,0.25046492,-0.061989784,-0.0049198866,0.2298739,-0.38386777,-0.27732164,-0.05286324,-0.34590685,0.28368717,-0.26611006,0.0869717,0.48224944,-0.22400069,-0.041547567,-0.47595465,-0.46770793,0.26949263,0.20067793,-0.28894037,-0.26970708,-0.43778175,0.0871467,0.12511408,0.29895163,0.20311749,-0.47168136,-0.39726806,-0.14431077,-0.05101341,0.2372492,0.08522791,-0.19401956,0.08410901,-0.319883,0.28573054,0.46973622,0.14412755,-0.41037923,0.017543137,-0.2537159,0.40341526,-0.26885659,-0.24639475,-0.48860604,-0.16981632,-0.033535004,-0.069865376,-0.17055345,-0.04491484,0.39295995,0.21100324,-0.034916133,-0.0027626753,-0.36347893,0.06270397,0.36720717,0.017021418,0.3950889,0.10941517,-0.19246843,-0.36463284,0.47061586,-0.44404793,0.46656185,-0.04885307,-0.17858037,-0.031945318,0.23343563,-0.24780399,0.3661576,-0.12587684,-0.4168771,0.03794086,0.38717616,0.17426151,-0.23543808,-0.31179726,-0.4563182,-0.4359022,-0.2932964,-0.10886115,0.23055965,-0.19545388,0.4079352,-0.036602527,-0.46809664,0.26646852,-0.082745194,-0.25819743,0.20683515,-0.49737158,-0.35456565,-0.4616456,0.4051987,-0.44309247,-0.47056615,-0.2393992,0.13473475,-0.3674234,0.30618435,0.076419294,-0.35634166,-0.081899375,0.28617662,0.30975443,-0.47559792,0.15014625,0.27149886,-0.1594967,-0.3161571,-0.14258066,0.16598338,0.4735698,-0.103636354,-0.35384312,0.37066615,-0.29962367,-0.36974737,-0.49763468,0.10606313,-0.3075924,0.30853486,0.4739837,0.05580139,0.40634888,-0.23837781,0.2544642,-0.44179213,-0.15269452,-0.4942289,0.47461158,0.1647399,-0.4376039,-0.0215348,0.36546576,0.1510868,0.37079257,-0.3114771,-0.0137449205,0.03493315,0.10466951,0.018193066,0.2552899,0.18952215,0.16475683,-0.4182326,-0.24170297,-0.28394276,0.2757312,-0.2208918,0.43657768,-0.0358181,-0.14546996,0.026293337,-0.10464901,-0.2281039,-0.18008652,-0.0056149364,0.25237644,-0.4354627,-0.48173767,0.2802627,-0.13314939,0.43427485,-0.12112704,0.43429857,0.07525039,-0.13488594,0.107525826,0.05062425,-0.12518331,0.28283888,0.33668655,0.3900224,-0.03093046,-0.11667812,0.34659886]'::vector)",
+        "        Buffers: shared hit=1759",
+        "Planning:",
+        "  Buffers: shared hit=1",
+        "Planning Time: 0.031 ms",
+        "Execution Time: 0.725 ms"
+      ]
+    },
+    "hnsw_build_s": 6.8,
+    "recall_at_5_vs_exact_over_20_queries_by_ef_search": {
+      "40": 0.62,
+      "100": 0.7,
+      "200": 0.82
+    },
+    "top5_identical_for_probe_query": true,
+    "speedup": 20.4
+  },
+  "environment": {
+    "postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "pgvector": "0.8.0",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "cpu_count": 2,
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "note": "Local Postgres on the build machine; NOT the Render free tier. Absolute times will differ on Render; the plan shapes and ratios are the evidence."
+  },
+  "runs_per_measurement": 6,
+  "synthetic_data": true
+}

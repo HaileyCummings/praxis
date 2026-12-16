@@ -1,0 +1,415 @@
+"""Praxis API. Public browsing is anonymous and read-only; interactive demo actions run in
+disposable per-visitor sandboxes; privileged operations need an API key (see app/security.py)."""
+import asyncio
+import json
+import logging
+import os
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Literal
+
+import psycopg.errors as pge
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from psycopg.types.json import Jsonb
+from pydantic import BaseModel, Field
+
+from . import config, jobs, samples
+from .assessment import Draft, validate_references
+from .db import Db
+from .embeddings import EMBEDDING_MODEL, embed, to_pg
+from .security import Principal, RateLimiter, client_ip, new_token, principal, require, sha256
+from .seed_data import LICENSE
+from .sqllab import QUERIES
+
+ROOT = Path(__file__).resolve().parent.parent
+log = logging.getLogger("praxis")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.settings = config.load()
+    app.state.db = Db(app.state.settings.database_url, app.state.settings.pool_max)
+    app.state.limiter = RateLimiter()
+    app.state.started = time.time()
+    await app.state.db.open()
+    stop = asyncio.Event()
+    task = asyncio.create_task(jobs.worker_loop(app.state.db, stop)) if app.state.settings.run_worker else None
+    yield
+    stop.set()
+    if task:
+        await task
+    await app.state.db.close()
+
+
+app = FastAPI(
+    title="Praxis API",
+    version="0.2.0",
+    description=("Independent engineering prototype by Hailey Cummings. Public pages and `/api/public/*` need no login. "
+                 "`/v1/*` accepts either a disposable demo sandbox token (`X-Demo-Session`, anonymous, isolated, expiring) "
+                 "or an API key (`X-API-Key`) for privileged operations."),
+    lifespan=lifespan,
+)
+
+
+# ---------------------------------------------------------------- error mapping
+@app.exception_handler(pge.ForeignKeyViolation)
+async def _fk(_, e): return JSONResponse({"detail": "Referenced record does not exist in this organization"}, 422)
+
+@app.exception_handler(pge.UniqueViolation)
+async def _uq(_, e): return JSONResponse({"detail": "Conflicts with an existing record"}, 409)
+
+@app.exception_handler(pge.CheckViolation)
+async def _ck(_, e): return JSONResponse({"detail": "Value violates a database constraint"}, 422)
+
+@app.exception_handler(pge.IntegrityError)
+async def _ie(_, e): return JSONResponse({"detail": "Integrity rule rejected this change"}, 409)
+
+@app.exception_handler(pge.QueryCanceled)
+async def _qc(_, e): return JSONResponse({"detail": "Query exceeded its time limit"}, 503)
+
+
+def dbc(request: Request) -> Db:
+    return request.app.state.db
+
+
+def public_limit(request: Request) -> None:
+    request.app.state.limiter.check("pub:" + client_ip(request), request.app.state.settings.public_rate_per_min, 60)
+
+
+# ---------------------------------------------------------------- health
+@app.get("/health", tags=["ops"])
+async def health(): return {"status": "ok"}
+
+
+@app.get("/ready", tags=["ops"])
+async def ready(request: Request):
+    """Ready only if the database answers AND is migrated to the revision this build expects."""
+    try:
+        async with request.app.state.db.tx(timeout_ms=2000) as c:
+            row = await (await c.execute("SELECT version_num FROM alembic_version")).fetchone()
+    except Exception:  # noqa: BLE001
+        return JSONResponse({"status": "unavailable", "reason": "database"}, 503)
+    if not row or row["version_num"] != config.HEAD_REVISION:
+        return JSONResponse({"status": "unavailable", "reason": "schema revision mismatch"}, 503)
+    return {"status": "ready", "revision": row["version_num"]}
+
+
+# ---------------------------------------------------------------- public (anonymous, read-only)
+class SessionOut(BaseModel):
+    token: str
+    expires_in_minutes: int
+    actions_allowed: int
+    notice: str
+    athlete_ids: list[int]
+    rubric_ids: dict[str, int]
+
+
+@app.post("/api/public/demo-session", response_model=SessionOut, tags=["public"])
+async def demo_session(request: Request):
+    """Create a disposable sandbox: a private synthetic organization that expires and has an action quota."""
+    st = request.app.state
+    st.limiter.check("sess:" + client_ip(request), st.settings.session_rate_per_hour, 3600)
+    public_limit(request)
+    token = new_token()
+    try:
+        async with st.db.tx() as c:
+            org_id = (await (await c.execute("SELECT create_demo_org(make_interval(mins => %s), %s) AS id",
+                                             (st.settings.demo_ttl_minutes, st.settings.demo_cap))).fetchone())["id"]
+    except pge.ConfigurationLimitExceeded:
+        raise HTTPException(503, "All demo sandboxes are in use; the free tier caps concurrent sandboxes. Try again shortly, or browse the curated read-only data.")
+    async with st.db.tx(org_id) as c:
+        await c.execute("INSERT INTO demo_sessions (org_id, token_hash) VALUES (%s,%s)", (org_id, sha256(token)))
+        ids = []
+        for name in ("Avery (fictional)", "Jordan (fictional)"):
+            ids.append((await (await c.execute("INSERT INTO athletes (org_id, name) VALUES (%s,%s) RETURNING id", (org_id, name))).fetchone())["id"])
+        rub = {f"{r['domain']}": r["id"] for r in await (await c.execute("SELECT id, domain FROM rubrics WHERE version = 1")).fetchall()}
+    return SessionOut(token=token, expires_in_minutes=st.settings.demo_ttl_minutes, actions_allowed=st.settings.demo_actions_max,
+                      notice="Disposable synthetic sandbox. Nothing here touches shared records. Send the token as X-Demo-Session.",
+                      athlete_ids=ids, rubric_ids=rub)
+
+
+@app.get("/api/public/status", tags=["public"], dependencies=[Depends(public_limit)])
+async def status(request: Request):
+    st = request.app.state
+    async with st.db.tx(readonly=True) as c:
+        ver = (await (await c.execute("SHOW server_version")).fetchone())["server_version"]
+        ext = (await (await c.execute("SELECT extversion FROM pg_extension WHERE extname='vector'")).fetchone() or {}).get("extversion")
+        rev = (await (await c.execute("SELECT version_num FROM alembic_version")).fetchone() or {}).get("version_num")
+        sandboxes = (await (await c.execute("SELECT count(*) AS n FROM organizations WHERE kind='demo'")).fetchone())["n"]
+    return {"postgres": ver, "pgvector": ext, "migration_revision": rev, "live_sandboxes": sandboxes,
+            "sandbox_cap": st.settings.demo_cap, "uptime_s": int(time.time() - st.started),
+            "embedding_model": EMBEDDING_MODEL, "samples": samples.SAMPLES}
+
+
+@app.get("/api/public/sql", tags=["public"], dependencies=[Depends(public_limit)])
+async def sql_catalog():
+    return [{"name": k, **{x: v[x] for x in ("title", "explains", "params", "sql")}} for k, v in QUERIES.items()]
+
+
+@app.get("/api/public/sql/{name}", tags=["public"], dependencies=[Depends(public_limit)])
+async def sql_run(name: str, request: Request, athlete_id: int | None = None, rubric_id: int | None = None,
+                  query: str | None = Query(default=None, max_length=300), plan: bool = False):
+    """Run one curated query read-only against the curated organization. `plan=true` adds EXPLAIN (ANALYZE, BUFFERS)."""
+    q = QUERIES.get(name)
+    if not q:
+        raise HTTPException(404, "Unknown example")
+    args: dict = {}
+    for p in q["params"]:
+        val = {"athlete_id": athlete_id, "rubric_id": rubric_id, "query": query}[p]
+        if val is None:
+            raise HTTPException(422, f"Missing parameter: {p}")
+        args[p] = val
+    if "query" in args:
+        try:
+            args["qvec"] = to_pg(embed(args.pop("query")))
+        except ValueError:
+            raise HTTPException(422, "Query has no embeddable words")
+    async with request.app.state.db.tx(readonly=True, timeout_ms=3000) as c:
+        org = (await (await c.execute("SELECT curated_org_id() AS id")).fetchone())["id"]
+        await c.execute("SELECT set_config('app.org_id', %s, true)", (str(org),))
+        t0 = time.perf_counter()
+        rows = await (await c.execute(q["sql"], args)).fetchall()
+        ms = round((time.perf_counter() - t0) * 1000, 2)
+        out = {"name": name, "title": q["title"], "sql": q["sql"], "rows": json.loads(json.dumps(rows, default=str)),
+               "elapsed_ms": ms, "scope": "curated synthetic data, read-only transaction"}
+        if plan:
+            cur = await c.execute("EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) " + q["sql"], args)
+            out["plan"] = [r["QUERY PLAN"] for r in await cur.fetchall()]
+    return out
+
+
+@app.get("/api/public/evidence", tags=["public"], dependencies=[Depends(public_limit)])
+async def evidence(request: Request):
+    """Measured results recorded by scripts/benchmark.py and the test runner (never hand-written)."""
+    async with request.app.state.db.tx(readonly=True) as c:
+        runs = await (await c.execute("SELECT kind, environment, result, recorded_at FROM evidence_runs ORDER BY id DESC LIMIT 20")).fetchall()
+    files = {}
+    for n in ("test_results.json", "status_matrix.json"):
+        p = ROOT / "docs" / "evidence" / n
+        if p.exists():
+            files[n] = json.loads(p.read_text())
+    return {"database_runs": json.loads(json.dumps(runs, default=str)), "files": files}
+
+
+@app.get("/api/public/curated", tags=["public"], dependencies=[Depends(public_limit)])
+async def curated(request: Request):
+    """Synthetic curated showcase records (athletes, rubrics, assessments with AI draft vs final)."""
+    async with request.app.state.db.tx(readonly=True) as c:
+        org = (await (await c.execute("SELECT curated_org_id() AS id")).fetchone())["id"]
+        await c.execute("SELECT set_config('app.org_id', %s, true)", (str(org),))
+        ath = await (await c.execute("SELECT id, name FROM athletes ORDER BY id")).fetchall()
+        rub = await (await c.execute("SELECT id, domain, version, title FROM rubrics ORDER BY id")).fetchall()
+        ass = await (await c.execute("""SELECT a.id, a.status, a.abstained, a.ai_draft, a.final, r.notes
+                                        FROM assessments a LEFT JOIN reviews r ON r.org_id=a.org_id AND r.assessment_id=a.id ORDER BY a.id LIMIT 20""")).fetchall()
+    return json.loads(json.dumps({"athletes": ath, "rubrics": rub, "assessments": ass}, default=str))
+
+
+# ---------------------------------------------------------------- /v1 (sandbox token or API key)
+class AthleteIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+
+
+class SubmissionIn(BaseModel):
+    rubric_id: int
+    athlete_id: int | None = None
+    request_key: str = Field(min_length=8, max_length=128)
+    sample: Literal["even_golden", "pale", "patchy", "burnt", "dark_photo", "blurred"] | None = Field(
+        default=None, description="Run the culinary pipeline on a built-in synthetic test image. Public upload is disabled.")
+
+
+class ReviewIn(BaseModel):
+    decision: Literal["approved", "rejected"]
+    notes: str = Field(min_length=1, max_length=4000)
+    final: Draft | None = Field(default=None, description="Coach-edited version of the draft. The original AI draft is preserved separately.")
+
+
+class SearchIn(BaseModel):
+    rubric_id: int
+    query: str = Field(min_length=1, max_length=500)
+
+
+class KnowledgeIn(BaseModel):
+    rubric_id: int
+    source_id: str = Field(min_length=3, max_length=120)
+    source_title: str = Field(min_length=1, max_length=200)
+    source_license: str = Field(min_length=1, max_length=200)
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class Page(BaseModel):
+    items: list[dict]
+    next_cursor: int | None
+
+
+@app.get("/v1/me", tags=["v1"])
+async def me(p: Principal = Depends(principal)):
+    return {"org_id": p.org_id, "role": p.role, "handle": p.handle, "sandbox": p.sandbox}
+
+
+@app.get("/v1/athletes", tags=["v1"])
+async def list_athletes(p: Principal = Depends(require("coach", "submitter")), db: Db = Depends(dbc)):
+    async with db.tx(p.org_id, readonly=True) as c:
+        return await (await c.execute("SELECT id, name FROM athletes ORDER BY id")).fetchall()
+
+
+@app.post("/v1/athletes", status_code=201, tags=["v1"])
+async def add_athlete(a: AthleteIn, p: Principal = Depends(require("coach")), db: Db = Depends(dbc)):
+    async with db.tx(p.org_id) as c:
+        n = (await (await c.execute("SELECT count(*) AS n FROM athletes")).fetchone())["n"]
+        if p.sandbox and n >= 10:
+            raise HTTPException(429, "Sandbox athlete limit reached")
+        return await (await c.execute("INSERT INTO athletes (org_id, name) VALUES (%s,%s) RETURNING id, name", (p.org_id, a.name))).fetchone()
+
+
+@app.post("/v1/submissions", tags=["v1"])
+async def submit(s: SubmissionIn, request: Request, p: Principal = Depends(require("submitter", "coach")), db: Db = Depends(dbc)):
+    """Idempotent on (organization, request_key): the same key with the same body returns the original row;
+    with a different body it is a 409."""
+    async with db.tx(p.org_id) as c:
+        if p.sandbox:
+            n = (await (await c.execute("SELECT count(*) AS n FROM submissions")).fetchone())["n"]
+            if n >= 25:
+                raise HTTPException(429, "Sandbox submission limit reached")
+        rub = await (await c.execute("SELECT domain FROM rubrics WHERE id=%s AND (org_id IS NULL OR org_id=%s)", (s.rubric_id, p.org_id))).fetchone()
+        if not rub:
+            raise HTTPException(422, "Unknown rubric_id")
+        if s.sample and rub["domain"] != "culinary":
+            raise HTTPException(422, "Built-in samples exist for the culinary rubric only")
+        row = await (await c.execute(
+            """INSERT INTO submissions (org_id, athlete_id, rubric_id, request_key, media_ref) VALUES (%s,%s,%s,%s,%s)
+               ON CONFLICT (org_id, request_key) DO NOTHING RETURNING *""",
+            (p.org_id, s.athlete_id, s.rubric_id, s.request_key, f"sample:{s.sample}" if s.sample else None))).fetchone()
+        created = row is not None
+        if row is None:
+            row = await (await c.execute("SELECT * FROM submissions WHERE request_key=%s", (s.request_key,))).fetchone()
+            if (row["rubric_id"], row["athlete_id"], row["media_ref"]) != (s.rubric_id, s.athlete_id, f"sample:{s.sample}" if s.sample else None):
+                raise HTTPException(409, "Idempotency key reused with a different payload")
+        job = None
+        if s.sample:
+            job = await jobs.enqueue(c, p.org_id, "assess", {"submission_id": row["id"], "sample": s.sample}, f"assess:{row['id']}")
+    return {"submission": row, "created": created, "job": {"id": job["id"], "status": job["status"]} if job else None}
+
+
+@app.get("/v1/jobs/{job_id}", tags=["v1"])
+async def get_job(job_id: int, p: Principal = Depends(require("submitter", "coach")), db: Db = Depends(dbc)):
+    async with db.tx(p.org_id, readonly=True) as c:
+        row = await (await c.execute("SELECT id, kind, status, attempts, max_attempts, result, error FROM jobs WHERE id=%s AND org_id=%s", (job_id, p.org_id))).fetchone()
+    if not row:
+        raise HTTPException(404, "Not found")
+    return row
+
+
+@app.get("/v1/assessments", response_model=Page, tags=["v1"])
+async def list_assessments(limit: int = Query(20, ge=1, le=100), after: int = Query(0, ge=0),
+                           p: Principal = Depends(require("coach")), db: Db = Depends(dbc)):
+    """Keyset pagination on id: stable under concurrent inserts, no OFFSET scan."""
+    async with db.tx(p.org_id, readonly=True) as c:
+        rows = await (await c.execute(
+            "SELECT id, submission_id, status, abstained, created_at FROM assessments WHERE id > %s ORDER BY id LIMIT %s", (after, limit + 1))).fetchall()
+    return Page(items=json.loads(json.dumps(rows[:limit], default=str)), next_cursor=rows[limit - 1]["id"] if len(rows) > limit else None)
+
+
+@app.get("/v1/assessments/{aid}", tags=["v1"])
+async def get_assessment(aid: int, p: Principal = Depends(require("coach")), db: Db = Depends(dbc)):
+    async with db.tx(p.org_id, readonly=True) as c:
+        row = await (await c.execute(
+            """SELECT a.*, r.decision, r.notes, r.reviewer FROM assessments a
+               LEFT JOIN reviews r ON r.org_id=a.org_id AND r.assessment_id=a.id WHERE a.id=%s""", (aid,))).fetchone()
+    if not row:
+        raise HTTPException(404, "Not found")
+    return json.loads(json.dumps(row, default=str))
+
+
+@app.post("/v1/assessments/{aid}/review", tags=["v1"])
+async def review(aid: int, r: ReviewIn, p: Principal = Depends(require("coach")), db: Db = Depends(dbc)):
+    """Atomic: the status flip and the review row commit together or not at all. The conditional UPDATE
+    (status='draft') makes concurrent reviewers race safely - exactly one wins, the rest get 409."""
+    async with db.tx(p.org_id) as c:
+        cur = await (await c.execute("SELECT ai_draft FROM assessments WHERE id=%s", (aid,))).fetchone()
+        if not cur:
+            raise HTTPException(404, "Not found")
+        final = r.final
+        if final is not None:
+            allowed = set(cur["ai_draft"].get("retrieved_source_ids", []))
+            try:
+                validate_references(final, allowed)
+            except ValueError as e:
+                raise HTTPException(422, str(e))
+        row = await (await c.execute(
+            "UPDATE assessments SET status=%s, final=%s WHERE id=%s AND status='draft' RETURNING id",
+            (r.decision, Jsonb((final.model_dump(mode="json") if final else cur["ai_draft"])), aid))).fetchone()
+        if not row:
+            raise HTTPException(409, "Assessment already reviewed")
+        await c.execute("INSERT INTO reviews (org_id, assessment_id, decision, reviewer_id, reviewer, notes) VALUES (%s,%s,%s,%s,%s,%s)",
+                        (p.org_id, aid, r.decision, p.user_id, p.handle, r.notes))
+    return {"id": aid, "status": r.decision, "coach_edited": final is not None}
+
+
+@app.get("/v1/athletes/{athlete_id}/trends", tags=["v1"])
+async def trends(athlete_id: int, p: Principal = Depends(require("coach")), db: Db = Depends(dbc)):
+    q = QUERIES["trend_cte_window"]["sql"]
+    async with db.tx(p.org_id, readonly=True) as c:
+        rows = await (await c.execute(q, {"athlete_id": athlete_id})).fetchall()
+    return json.loads(json.dumps(rows, default=str))
+
+
+@app.post("/v1/knowledge/search", tags=["v1"])
+async def search(s: SearchIn, p: Principal = Depends(require("coach", "submitter")), db: Db = Depends(dbc)):
+    try:
+        v = to_pg(embed(s.query))
+    except ValueError:
+        raise HTTPException(422, "Query has no embeddable words")
+    async with db.tx(p.org_id, readonly=True) as c:
+        return await (await c.execute(
+            """SELECT source_id, source_title, content, 1 - (embedding <=> %s::vector) AS similarity
+               FROM knowledge WHERE rubric_id=%s AND (org_id IS NULL OR org_id=%s) ORDER BY embedding <=> %s::vector LIMIT 5""", (v, s.rubric_id, p.org_id, v))).fetchall()
+
+
+@app.post("/v1/knowledge", status_code=201, tags=["v1"])
+async def ingest(k: KnowledgeIn, p: Principal = Depends(require("coach")), db: Db = Depends(dbc)):
+    """Embedding ingestion with provenance (source id, title, licence, model, timestamp). Sandboxes may not ingest."""
+    if p.sandbox:
+        raise HTTPException(403, "Ingestion is disabled in public sandboxes")
+    try:
+        v = to_pg(embed(k.content))
+    except ValueError:
+        raise HTTPException(422, "Content has no embeddable words")
+    async with db.tx(p.org_id) as c:
+        rub = await (await c.execute("SELECT org_id FROM rubrics WHERE id=%s AND (org_id IS NULL OR org_id=%s)", (k.rubric_id, p.org_id))).fetchone()
+        if not rub or rub["org_id"] != p.org_id:
+            raise HTTPException(403, "Can only add knowledge to your organization's own rubrics")
+        return await (await c.execute(
+            """INSERT INTO knowledge (org_id, rubric_id, source_id, source_title, source_license, content, embedding, embedding_model)
+               VALUES (%s,%s,%s,%s,%s,%s,%s::vector,%s) RETURNING id, source_id""",
+            (p.org_id, k.rubric_id, k.source_id, k.source_title, k.source_license, k.content, v, EMBEDDING_MODEL))).fetchone()
+
+
+# ---------------------------------------------------------------- static site
+STATIC = ROOT / "static"
+if STATIC.exists():
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+# Read-only source and docs browser so every evidence link resolves to real files. Allowlisted directories
+# and extensions only; the resolved path must stay inside the project (blocks ../ and symlink escapes).
+SOURCE_DIRS = ("app", "tests", "migrations", "scripts", "docs", ".github")
+SOURCE_TOP = {"README.md", "Dockerfile", "render.yaml", "requirements.txt", "compose.yaml", "pytest.ini", "alembic.ini"}
+SOURCE_EXT = {".py", ".sql", ".md", ".yaml", ".yml", ".json", ".csv", ".txt", ".ini", ".mako"}
+
+
+@app.get("/source/{path:path}", include_in_schema=False)
+async def source(path: str):
+    p = (ROOT / path).resolve()
+    inside = ROOT in p.parents
+    top_ok = p.parent == ROOT and p.name in SOURCE_TOP
+    dir_ok = inside and p.relative_to(ROOT).parts[0] in SOURCE_DIRS and p.suffix in SOURCE_EXT and "evidence_private" not in p.parts
+    if not (p.is_file() and (top_ok or dir_ok)) or p.name.startswith(".env"):
+        raise HTTPException(404, "Not found")
+    return FileResponse(p, media_type="text/plain; charset=utf-8", headers={"X-Content-Type-Options": "nosniff"})
+
+
+@app.get("/", include_in_schema=False)
+async def home():
+    return FileResponse(STATIC / "index.html")

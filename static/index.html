@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230f766e%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27%3Ep%3C/text%3E%3C/svg%3E"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>praxis. Independent engineering prototype by Hailey Cummings</title>
+<meta name="description" content="Praxis: a PostgreSQL, SQL and FastAPI prototype for coach-reviewed performance feedback. Open to everyone, no sign-in.">
+<link rel="stylesheet" href="/static/styles.css"></head><body>
+<nav aria-label="Sections"><b>praxis.</b>
+<a href="#status">Status</a><a href="#map">Skills map</a><a href="#sql">SQL lab</a><a href="#bench">Measured results</a><a href="#culinary">Culinary</a><a href="#motion">Motion</a><a href="#flow">Parent to coach</a><a href="#api">API</a><a href="#arch">Architecture</a><a href="#onepager">One-pager</a><a href="#walkthrough">Walkthrough</a><a href="#roadmap">Roadmap</a></nav>
+<header class="hero">
+<h1>praxis<span>.</span></h1>
+<p class="tag">Intelligence that turns performance into progress.</p>
+<p class="ety">From Greek <b>πρᾶξις</b> (praxis), action or practice: knowledge put into action through experience and reflection.</p>
+<p>Independent engineering prototype by <b>Hailey Cummings</b>. It isn't a product of any employer or client. Everything on this page is open: no sign-in, no access code, no email collection.</p>
+<div class="card"><b>Labels used throughout.</b><div class="row small">
+<span class="badge live">Live</span> runs now against the database behind this page
+<span class="badge pre">Preprocessed</span> a real run, saved and replayed
+<span class="badge syn">Synthetic</span> invented or generated data, never a real person
+<span class="badge road">Roadmap</span> not built</div></div>
+<p class="small muted" id="coldstart">This site runs on a free hosting tier. If it has been idle, the first request can take about a minute to wake the service.</p>
+<div id="statusbar" class="small muted" aria-live="polite">Checking the database…</div>
+</header>
+<main>
+
+<section id="status"><h2>Status matrix</h2>
+<p>Each row says what exists, what has a test, and what is deployed. A dash means no. This table is generated from <a href="/source/docs/evidence/status_matrix.json">status_matrix.json</a>.</p>
+<div class="scroll" id="matrix">Loading…</div></section>
+
+<section id="map"><h2>Engineering competency map</h2>
+<p>Each skill links to the code, the test, and the measured result that backs it. Where a claim is limited, the limit is stated next to it.</p>
+<div class="scroll" id="competency">Loading…</div></section>
+
+<section id="sql"><h2>SQL lab <span class="badge live">Live</span></h2>
+<p>These are curated, read-only queries against the curated showcase organization (<span class="badge syn">Synthetic</span> data). You pick a query by name. You can't send your own SQL. Each query runs in a <code>READ ONLY</code> transaction with a statement timeout and bound parameters.</p>
+<div class="row"><label>Query <select id="sqlname"></select></label><span id="sqlparams"></span><label><input type="checkbox" id="sqlplan" checked> Show <code>EXPLAIN (ANALYZE, BUFFERS)</code></label><button id="sqlrun">Run</button></div>
+<p class="muted small" id="sqlexplain"></p><h3>SQL</h3><pre id="sqltext"></pre><h3>Rows</h3><div class="scroll" id="sqlrows"></div><h3>Plan</h3><pre id="sqlplanout">Run a query to see its plan.</pre></section>
+
+<section id="bench"><h2>Measured results <span class="badge pre">Preprocessed</span></h2>
+<p>These numbers come from <a href="/source/scripts/benchmark.py"><code>scripts/benchmark.py</code></a> and the test runner, stored as rows in the <code>evidence_runs</code> table and as JSON files. They were measured on the build machine, not on this host. The environment, row counts, and run counts are listed with each result.</p>
+<div id="benchout">Loading…</div></section>
+
+<section id="culinary"><h2>Culinary assessment <span class="badge live">Live</span> <span class="badge syn">Synthetic input</span></h2>
+<p>The pipeline observes an image, retrieves versioned criteria from PostgreSQL with pgvector, writes a structured draft, and checks that every observation cites a criterion that was actually retrieved. It <b>abstains</b> when the evidence is poor. The draft is never a grade: only a coach decision finalizes it, and the original draft is kept.</p>
+<div class="note"><b>What the "AI" is.</b> Image measurements come from classical computer vision (OpenCV). Retrieval is a local hashed n-gram embedding in pgvector. Findings come from rules with uncalibrated thresholds. No generative or vision-language model runs, because every hosted option is metered and this project's budget is $0. The test images are generated discs, not food photographs. Public upload is disabled.</div>
+<div class="row"><button id="startsb">Start a private sandbox</button><span class="small muted" id="sbinfo">A sandbox is a disposable synthetic organization that expires in 2 hours.</span></div>
+<div class="row"><label>Test image <select id="sample" disabled></select></label><button id="runsample" disabled>Submit and analyze</button></div>
+<div id="draftout" class="out"></div></section>
+
+<section id="motion"><h2>Motion analysis <span class="badge syn">Synthetic</span> <span class="badge pre">Preprocessed</span></h2>
+<div class="note"><b>Read this first.</b> The clip below is a drawn stick figure with scripted joint angles. It contains no person, and no pose detection ran on it. It shows the rest of the pipeline: timestamped angle calculation, occlusion handling, overlay and skeleton rendering, H.264 output, and stored metrics. Pose detection on a real adult athlete clip hasn't been run, because no licensed clip is in this repository (see <a href="/source/docs/MEDIA_REGISTER.csv">the media register</a>, which is empty on purpose).</div>
+<div class="grid"><div><b>Overlay</b><video controls muted playsinline preload="metadata" src="/static/media/synthetic_overlay.mp4" aria-label="Synthetic stick figure with skeleton and angle overlay"></video></div>
+<div><b>Skeleton only</b><video controls muted playsinline preload="metadata" src="/static/media/synthetic_skeleton.mp4" aria-label="Skeleton reconstruction on a black background"></video></div></div>
+<h3>Left elbow angle over time</h3><div id="chart"></div>
+<p class="small muted">The gap is a scripted occlusion. The pipeline drops occluded frames and never interpolates. The recovered angles match the scripted values within 0.005 degrees (<a href="/source/tests/test_motion.py">test</a>). All values are 2D image-plane estimates, not calibrated biomechanics. This pipeline makes no claims about speed, force, or injury.</p></section>
+
+<section id="flow"><h2>Parent to coach walkthrough <span class="badge live">Live</span> <span class="badge syn">Fictional accounts</span></h2>
+<p>This flow uses the same <code>/v1</code> API that a real tenant would call, inside your sandbox. The "parent" and "coach" are fictional.</p>
+<ol><li><b>Parent submits.</b> Use the culinary section to submit a test image. The API is idempotent: sending the same request key twice returns the same record.</li>
+<li><b>Machine drafts.</b> A durable job runs the pipeline and stores the draft.</li>
+<li><b>Coach reviews.</b> The coach approves or rejects. Concurrent reviews are safe: exactly one wins.</li>
+<li><b>Trends.</b> Approved metrics feed the trend query. See it in the <a href="#sql">SQL lab</a> as <code>trend_cte_window</code> with <code>athlete_id=2</code> (<span class="badge syn">Synthetic</span> golf values).</li></ol>
+<div class="row"><button class="alt" id="idem" disabled>Send the same request twice</button><button class="alt" id="isol" disabled>Try to read someone else's record</button></div><pre id="flowout">Start a sandbox in the Culinary section first.</pre></section>
+
+<section id="api"><h2>API <span class="badge live">Live</span></h2>
+<p>The full contract is in the <a href="/docs">interactive OpenAPI docs</a> (<a href="/openapi.json">JSON</a>). Public, read-only endpoints need no credentials:</p>
+<pre>curl -s HOST/api/public/status
+curl -s "HOST/api/public/sql/review_funnel?plan=true"
+curl -s -X POST HOST/api/public/demo-session      # returns a sandbox token
+curl -s HOST/v1/me -H "X-Demo-Session: TOKEN"</pre>
+<p class="small muted">Privileged operations (private tenants, knowledge ingestion) require an API key that is never sent to or stored in the browser. Sandboxes can't ingest knowledge, can't write to the curated data, and are limited by quota and expiry.</p></section>
+
+<section id="arch"><h2>Architecture</h2>
+<svg viewBox="0 0 900 250" role="img" aria-label="Browser calls FastAPI, which uses a connection pool to PostgreSQL with pgvector and row-level security. A job worker claims jobs from PostgreSQL. A separate offline motion pipeline writes videos and metrics." style="width:100%;background:#fff;border:1px solid #dde5e2;border-radius:12px">
+<g font-family="system-ui" font-size="14" fill="#14302e" stroke="#0f766e" stroke-width="1.5">
+<rect x="20" y="90" width="130" height="60" rx="10" fill="#f1f5f3"/><text x="85" y="125" text-anchor="middle" stroke="none">Browser</text>
+<rect x="210" y="90" width="170" height="60" rx="10" fill="#ecfdf5"/><text x="295" y="115" text-anchor="middle" stroke="none">FastAPI</text><text x="295" y="135" text-anchor="middle" font-size="12" stroke="none">auth · rate limits · typed</text>
+<rect x="450" y="40" width="210" height="150" rx="10" fill="#eff6ff"/><text x="555" y="68" text-anchor="middle" stroke="none">PostgreSQL 16</text><text x="555" y="92" text-anchor="middle" font-size="12" stroke="none">row-level security (FORCE)</text><text x="555" y="112" text-anchor="middle" font-size="12" stroke="none">pgvector + HNSW</text><text x="555" y="132" text-anchor="middle" font-size="12" stroke="none">jobs queue (SKIP LOCKED)</text><text x="555" y="152" text-anchor="middle" font-size="12" stroke="none">Alembic migrations · roles</text>
+<rect x="450" y="205" width="210" height="35" rx="10" fill="#fffbeb"/><text x="555" y="228" text-anchor="middle" stroke="none">Worker (in-process on free tier)</text>
+<rect x="730" y="60" width="150" height="70" rx="10" fill="#fffbeb"/><text x="805" y="90" text-anchor="middle" stroke="none">Motion pipeline</text><text x="805" y="110" text-anchor="middle" font-size="12" stroke="none">offline · OpenCV · MediaPipe</text>
+<path d="M150 120H210M380 120H450M555 190V205M660 95H730" fill="none" marker-end="url(#a)"/></g>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#0f766e"/></marker></defs></svg>
+<p class="small muted">The motion pipeline runs offline and publishes saved results, because video processing is too heavy for the free web tier. Runtime and migration credentials are separate roles; where the host doesn't allow a second role, the app runs as the owner under <code>FORCE ROW LEVEL SECURITY</code>.</p></section>
+
+<section id="onepager"><h2>Technical one-pager</h2><div class="md" id="md-one">Loading…</div></section>
+<section id="walkthrough"><h2>Narrated walkthrough</h2><div class="note">The script is below. <b>No recording exists yet.</b> It needs Hailey's voice, so nothing here is presented as recorded.</div><div class="md" id="md-walk">Loading…</div></section>
+
+<section id="roadmap"><h2>Roadmap <span class="badge road">Roadmap</span></h2>
+<h3>Coming to the 2028 Olympics?</h3>
+<p>An aspiration, not a product and not a plan with any partner. The idea: evidence-assisted scoring suggestions and close-call review for sports judged by officials, where the system shows the evidence and <b>human officials always decide</b>. No Olympic, federation, or committee affiliation exists or is implied. Nothing in this section is built.</p>
+<div class="grid"><div class="card"><span class="badge road">Roadmap</span><br><b>Real-footage motion runs</b><br>Pose detection on licensed adult clips, with a coach-approved reference comparison.</div>
+<div class="card"><span class="badge road">Roadmap</span><br><b>Track and swim rubrics</b><br>Only after the golf and culinary paths are stable.</div>
+<div class="card"><span class="badge road">Roadmap</span><br><b>Neural embeddings and a vision model</b><br>Behind the same validators, if a free or self-hosted option fits.</div>
+<div class="card"><span class="badge road">Roadmap</span><br><b>Officiating evidence review</b><br>Timestamped evidence packets for human officials. Aspirational.</div></div></section>
+</main>
+<footer>No cookies, no analytics, no accounts. Sandboxes hold only synthetic records and expire after two hours. Source and docs are served read-only under <a href="/source/README.md">/source</a>. Built by Hailey Cummings with agentic coding assistance; see <a href="/source/docs/ENGINEERING_JOURNAL.md">the engineering journal</a>.</footer>
+<script src="/static/app.js"></script></body></html>

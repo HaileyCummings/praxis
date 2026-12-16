@@ -1,0 +1,26 @@
+# Local stack: PostgreSQL 16 with pgvector, and the app. Migrations and seed run on container start.
+# Usage: cp .env.example .env  (optional keys), then:  docker compose up --build   ->  http://localhost:8000
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: praxis
+      POSTGRES_PASSWORD: localdev
+      POSTGRES_DB: praxis
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U praxis"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://praxis:localdev@db:5432/praxis
+      COACH_KEY: ${COACH_KEY:-}
+      SUBMITTER_KEY: ${SUBMITTER_KEY:-}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  pgdata:

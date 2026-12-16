@@ -1,0 +1,5 @@
+# Offline motion pipeline only (not installed in the web image; too heavy for the free tier).
+# mediapipe 0.10.21 is the last line that ships the mp.solutions.pose API this code uses; newer releases removed it.
+mediapipe==0.10.21
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
