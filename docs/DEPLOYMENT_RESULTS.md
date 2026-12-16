@@ -1,59 +1,59 @@
 # Deployment results
 
-**Status as of December 15, 2026: not deployed.** The app runs locally and passes its checks. No Render service, database, or hirehailey.com link exists yet, so this page lists no public URL.
+**Status as of December 15, 2026: deployed and verified.** The service runs on Render's free plan at https://praxis-q5tl.onrender.com. The source is public at https://github.com/HaileyCummings/praxis, and hirehailey.com links to both.
 
-## What blocks deployment
+## What runs where
 
-| Need | State |
-|---|---|
-| A Git repository that Render can pull from | None exists. The project has no Git history. |
-| A connected Render account | No active connection from the build environment. Nothing was provisioned. |
-| Access to the hirehailey.com source or hosting account | No active connection from the build environment. The site was unreachable from the build network. |
+| Piece | Where | Plan |
+|---|---|---|
+| Web service (FastAPI, static front end, in-process job worker) | Render web service `praxis`, Docker, Oregon | Free |
+| Database (PostgreSQL 16 with pgvector) | Render database `praxis-db` | Free |
+| Source and CI | GitHub, `HaileyCummings/praxis` | Free |
 
-Credentials belong in Render's environment settings, not in chat.
+Total additional spend: $0. Auto deploy is off, so each release is a manual deploy from the Render dashboard.
 
-## Free-tier terms checked
+## Verified on the live service
 
-Checked in Render's documentation on December 15, 2026. Verify again before you provision, because terms change.
-
-- Free web service: 750 instance hours per workspace per month, spins down after 15 idle minutes, takes about a minute to wake, can restart at any time, about 512 MB of memory.
-- Free PostgreSQL: 1 GB, one per workspace, **expires 30 days after creation** with a 14-day grace period before deletion. The `vector` extension is supported with `CREATE EXTENSION`.
-- Background workers, cron jobs, and persistent disks need a paid plan, so the job worker runs inside the web process.
-
-`render.yaml` sets `plan: free` on both resources and turns auto deploy off. Render shows a billing prompt if anything would cost money. Stop if you see one.
-
-## Verified locally
+Checked on December 15, 2026, against commit `4c5f80d`, from a browser with no sign-in.
 
 | Check | Result |
 |---|---|
-| Full test suite, 3 consecutive runs, Python 3.12, pinned dependencies | 91 passed, 0 failed each run |
-| Owner fallback mode (`TEST_RUNTIME=owner`) | 89 passed, 2 skipped (they test the second role) |
-| Lint (`ruff`, error and bug rules) | No findings |
-| Container entrypoint (`scripts/start.sh`) on a database whose owner can't create roles | Migrated to revision 0003, seeded, served `/ready` with HTTP 200, ran as the owner under row-level security |
-| Headless Chrome, desktop 1280 px and mobile 390 px, fresh profile, no sign-in | Status, SQL lab with query plan, sandbox submit, coach approval, abstention, idempotency conflict, isolation check, synthetic video playback, and chart all worked. No horizontal overflow. No network failures. The only HTTP errors were the deliberate 409 and 422 responses. |
-| Sandbox rate limit | Returns HTTP 429 after 6 sessions per hour from one address |
+| `/ready` | `{"status":"ready","revision":"0005"}` |
+| Engineering Lab self-check, run from the live page | 9 of 9 steps pass: readiness, read-only SQL lab, live pgvector neural query, OpenAPI docs (23 paths), sandbox creation, motion submission (2,711 metrics), atomic coach review (200 then 409), trend query, cross-sandbox row-level security (404) |
+| Culinary flow | Submitted a licensed photo to a sandbox, received a rule-based draft with measurements, approved it as a coach |
+| Retrieval evaluation | `retrieval_quality` runs in PostgreSQL and returns the recorded figures (60 queries: neural recall@1 0.817, lexical 0.533) |
+| Video | Source and annotated clips, and both synthetic fixtures, load and report a duration. No media errors. |
+| Portfolio link | The Praxis card on hirehailey.com links to the service, the repository, and `docs/ONE_PAGER.md` |
+
+## Found during live verification
+
+- On the Coach page at a 626 px viewport, a long criterion identifier in a motion-session card widened the page. The fix is a style rule that lets long code strings wrap. It is in the repository after the release that follows this note.
 
 ## Not verified
 
-- **Docker build and Compose.** No Docker daemon was available. The CI workflow builds the image and smoke-tests it against pgvector once the repository exists.
-- **Render itself.** Cold-start time, memory use under 512 MB, and the database role behavior on Render are unmeasured. My managed-host test pre-created the `vector` extension as a superuser, which Render's owner role may not need.
-- **Pose detection on real footage.** No licensed adult clip is in the repository (`docs/MEDIA_REGISTER.csv` is empty on purpose). The motion demo is a synthetic stick figure.
+- **Mobile phone viewport on the live site.** The browser pane used for live checks was 626 px wide. Phone-width (390 px) checks ran against the same code locally, with no horizontal overflow on any room.
+- **Memory under load.** The service started and served requests with the 23 MB embedding model loaded. Memory use under concurrent load on the 512 MB instance was not measured.
+- **Cold start timing.** Not measured on this release. Render's documentation says a free service spins down after 15 idle minutes and takes about 50 seconds to wake.
 - **Benchmarks on Render.** The numbers in `docs/BENCHMARK.md` come from the build machine.
+- **Narrated recording.** `docs/WALKTHROUGH.md` is a script only.
 
-## Database expiry
+## Free-tier terms
 
-The free database expires 30 days after creation. To recover:
+- Free web service: 750 instance hours per month shared across the workspace, spins down after 15 idle minutes, about 512 MB of memory.
+- Free PostgreSQL: 1 GB. **This database expires on January 14, 2027**, followed by a 14-day grace period before deletion.
+- Background workers and persistent disks need a paid plan, so the job worker runs in the web process.
 
-1. Create a new free database, or restore from the expiry grace period.
-2. Point `DATABASE_URL` at it and redeploy. `scripts/start.sh` runs the migrations and the idempotent seed.
-3. Optional: `python -m scripts.benchmark --record` against it.
+## Database expiry and recovery
 
-The seed rebuilds the showcase organization from the same synthetic inputs. Sandboxes are disposable and aren't restored.
+1. Create a new free database, or restore within the grace period.
+2. Set `DATABASE_URL` on the web service to the new database and redeploy.
+3. `scripts/start.sh` runs the migrations and the idempotent seed.
 
-## Steps once access exists
+The seed rebuilds the showcase organization. Sandboxes are disposable and aren't restored.
 
-1. Push this directory to a GitHub repository and confirm CI passes.
-2. In Render, choose **New**, then **Blueprint**, and select the repository. Confirm both resources show the free plan.
-3. Wait for the health check at `/ready`, then open the service URL in a private window.
-4. Record the actual URL, cold-start time, and `/api/public/status` output on this page.
-5. Add a link to hirehailey.com that points at the service URL, labeled as an independent prototype.
+## Releasing a change
+
+1. Commit to `main` on GitHub and confirm CI passes.
+2. In Render, open the `praxis` service and choose **Manual Deploy**, then **Deploy latest commit**.
+3. Open `/ready` and confirm the revision matches `HEAD_REVISION` in `app/config.py`.
+4. Run the self-check on the Engineering Lab page.

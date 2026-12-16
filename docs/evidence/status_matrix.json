@@ -1,12 +1,12 @@
 {
- "generated_note": "Maintained by hand; scripts/check_evidence.py verifies every file and test named in the competency map. 'Deployed: yes' means verified on the live Render service; 'replayed' means the output is a saved local run served by the live site. 'pending' means built and tested locally but not yet verified on the live service.",
+ "generated_note": "Maintained by hand; scripts/check_evidence.py verifies every file and test named in the competency map. 'Deployed: yes' means verified on the live Render service; 'replayed' means the output is a saved local run served by the live site. Verified on the live service on December 15, 2026 (commit 4c5f80d). 'preprocessed' means the output was produced offline and the live site serves the saved files.",
  "rows": [
   {
    "capability": "PostgreSQL schema, constraints, RLS, roles, Alembic 0001-0005",
    "priority": "P0",
    "implemented": "yes",
    "tested": "yes",
-   "deployed": "pending",
+   "deployed": "yes",
    "kind": "Live",
    "notes": "Tested as a non-owner role on PostgreSQL 16. Render runs the same migrations at start-up. Where the host allows no second role the app runs as owner under FORCE RLS."
   },
@@ -15,7 +15,7 @@
    "priority": "P0",
    "implemented": "yes",
    "tested": "yes",
-   "deployed": "pending",
+   "deployed": "yes",
    "kind": "Live",
    "notes": "Curated read-only queries. retrieval_quality ranks every criterion with rank() OVER (PARTITION BY ...) and returns recall and MRR."
   },
@@ -33,7 +33,7 @@
    "priority": "P0",
    "implemented": "yes",
    "tested": "yes",
-   "deployed": "pending",
+   "deployed": "yes",
    "kind": "Live",
    "notes": "Sandboxes expire after 2 h, allow 150 actions and 6 motion sessions, and are capped at 40 live. In-process rate limiter, single instance."
   },
@@ -69,7 +69,7 @@
    "priority": "P1",
    "implemented": "yes",
    "tested": "yes",
-   "deployed": "pending",
+   "deployed": "yes",
    "kind": "Live",
    "notes": "Neural query embedded on the server by a local ONNX MiniLM (live inference)."
   },
@@ -78,7 +78,7 @@
    "priority": "P1",
    "implemented": "yes",
    "tested": "yes",
-   "deployed": "pending",
+   "deployed": "yes",
    "kind": "Live",
    "notes": "60 author-written queries over 20 criteria. Small, not independent. Bootstrap intervals in retrieval_eval.json."
   },
@@ -96,7 +96,7 @@
    "priority": "P1",
    "implemented": "yes",
    "tested": "yes",
-   "deployed": "pending",
+   "deployed": "yes",
    "kind": "Live + rule-based",
    "notes": "Thresholds are uncalibrated. Never infers doneness, temperature or safety. Coach decisions on curated records are synthetic."
   },
@@ -105,7 +105,7 @@
    "priority": "P2",
    "implemented": "yes",
    "tested": "yes",
-   "deployed": "pending",
+   "deployed": "preprocessed",
    "kind": "Preprocessed",
    "notes": "Run offline; the site replays them. 1 of 8 grounded outputs passed the validators; failures are shown, never used as feedback."
   },
@@ -114,7 +114,7 @@
    "priority": "P1",
    "implemented": "yes",
    "tested": "yes",
-   "deployed": "pending",
+   "deployed": "preprocessed",
    "kind": "Preprocessed",
    "notes": "2D only, complexity-1 model, rule-based approximate phases (withheld on the behind-view clip), hypothetical reference. Stored live via /v1/motion/sessions."
   },
@@ -123,7 +123,7 @@
    "priority": "P1",
    "implemented": "yes",
    "tested": "yes",
-   "deployed": "pending",
+   "deployed": "yes",
    "kind": "Live",
    "notes": "Fictional people; real API and database operations in a sandbox."
   },
@@ -132,7 +132,7 @@
    "priority": "P2",
    "implemented": "yes",
    "tested": "yes",
-   "deployed": "pending",
+   "deployed": "yes",
    "kind": "Synthetic",
    "notes": "A mathematical test fixture, not athlete footage."
   },

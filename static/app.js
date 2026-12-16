@@ -121,10 +121,10 @@ async function landing(app) {
 <figcaption>Real footage, real pose landmarks from MediaPipe, computed locally. Clip by <a href="${esc(clips.license.creator_url)}" style="color:#fcd34d">${esc(clips.license.creator)}</a> on Pexels.</figcaption></figure></div></section>
 <div class="wrap">
 <div class="tiles">
-<a class="tile learn" href="#/learn"><div class="pic" style="${bg("plated_main")}"></div><div class="body"><div class="kicker">Praxis Learn</div><h3>Feedback on a plated dish</h3><p class="small">Six licensed food photos, measured with computer vision, checked against retrieved criteria. It never judges doneness or safety.</p></div></a>
-<a class="tile motion" href="#/motion"><div class="pic dark"><video muted loop playsinline ${calm ? "" : "autoplay"} preload="metadata" src="${clips.clips[0].dir}/source.mp4" style="width:100%;height:100%;object-fit:cover" aria-hidden="true"></video></div><div class="body"><div class="kicker">Praxis Motion</div><h3>Observed motion, calculated</h3><p class="small">Original, annotated and reconstructed playback in sync, with timestamped joint angles.</p></div></a>
-<a class="tile field" href="#/field"><div class="pic dark"><video muted loop playsinline ${calm ? "" : "autoplay"} preload="metadata" src="${clips.clips[1].dir}/source.mp4" style="width:100%;height:100%;object-fit:cover" aria-hidden="true"></video></div><div class="body"><div class="kicker">Praxis Field</div><h3>A parent submits a clip</h3><p class="small">Pick an athlete, sport, event and licensed clip. Real API calls write real rows to PostgreSQL.</p></div></a>
-<a class="tile coach" href="#/coach"><div class="pic" style="${bg("sushi_platter")};filter:grayscale(.3)"></div><div class="body"><div class="kicker">Praxis Coach</div><h3>The human decides</h3><p class="small">A review inbox, cited evidence, approve or reject, and a history that keeps the original machine draft.</p></div></a>
+<a class="tile learn" href="#/learn"><div class="pic" style="${bg("plated_main")}"></div><div class="body"><div class="kicker">Learn</div><h3>Feedback on a plated dish</h3><p class="small">Six licensed food photos, measured with computer vision, checked against retrieved criteria. It never judges doneness or safety.</p></div></a>
+<a class="tile motion" href="#/motion"><div class="pic dark"><video muted loop playsinline ${calm ? "" : "autoplay"} preload="metadata" src="${clips.clips[0].dir}/source.mp4" style="width:100%;height:100%;object-fit:cover" aria-hidden="true"></video></div><div class="body"><div class="kicker">Motion</div><h3>Observed motion, calculated</h3><p class="small">Original, annotated and reconstructed playback in sync, with timestamped joint angles.</p></div></a>
+<a class="tile field" href="#/field"><div class="pic dark"><video muted loop playsinline ${calm ? "" : "autoplay"} preload="metadata" src="${clips.clips[1].dir}/source.mp4" style="width:100%;height:100%;object-fit:cover" aria-hidden="true"></video></div><div class="body"><div class="kicker">Field</div><h3>A parent submits a clip</h3><p class="small">Pick an athlete, sport, event and licensed clip. Real API calls write real rows to PostgreSQL.</p></div></a>
+<a class="tile coach" href="#/coach"><div class="pic" style="${bg("sushi_platter")};filter:grayscale(.3)"></div><div class="body"><div class="kicker">Coach</div><h3>The human decides</h3><p class="small">A review inbox, cited evidence, approve or reject, and a history that keeps the original machine draft.</p></div></a>
 </div>
 <section class="band"><h2>What is real on this page</h2>${legend}
 <div class="grid g4">
@@ -144,7 +144,7 @@ async function learn(app) {
   const rec = {}; show.records.forEach((r) => { if (r.media_ref.startsWith("sample:photo:")) rec[r.media_ref.split(":")[2]] = r; });
   let sel = photos.photos[0].key;
   app.innerHTML = `<div class="room learn"><div class="wrap">
-<div class="room-head"><div class="kicker">Praxis Learn</div><h2>Feedback on a plated dish</h2>
+<div class="room-head"><h2>Feedback on a plated dish</h2>
 <p style="max-width:68ch">Learn looks at a photograph, measures what an image can show, retrieves the matching criteria from PostgreSQL, and writes a cited draft for a human reviewer. It <b>abstains</b> when the photo can't support a judgement.</p></div>
 <div class="note"><b>What it will not do.</b> A photograph can't show internal temperature, food safety or whether something is cooked through. Praxis never infers them. A dark patch could be char, sauce or shadow, and the draft says so and leaves the call to a person.</div>
 ${legend}
@@ -207,7 +207,7 @@ function drawSkeleton(ctx, L, fi) {
   ctx.lineCap = "round"; ctx.lineWidth = 4;
   for (const [a, b] of L.edges) {
     if (!ok(a) || !ok(b)) continue;
-    ctx.strokeStyle = (a % 2 && b % 2) ? "#fb923c" : (!(a % 2) && !(b % 2) && a && b) ? "#22d3ee" : "#e2e8f0";
+    ctx.strokeStyle = (a % 2 && b % 2) ? "#ff7a66" : (!(a % 2) && !(b % 2) && a && b) ? "#22d3ee" : "#e2e8f0";
     ctx.beginPath(); ctx.moveTo(f[a][0] * W, f[a][1] * H); ctx.lineTo(f[b][0] * W, f[b][1] * H); ctx.stroke();
   }
   const used = new Set(L.edges.flat());
@@ -223,7 +223,7 @@ async function motion(app) {
   const idx = await once("/api/public/motion/clips");
   let clip = idx.clips[0];
   app.innerHTML = `<div class="room motion"><div class="wrap">
-<div class="room-head"><div class="kicker">Praxis Motion</div><h2>Observed motion, calculated</h2>
+<div class="room-head"><h2>Observed motion, calculated</h2>
 <p style="max-width:68ch">A person-detection model finds 33 body landmarks in every frame. Praxis turns those points into joint angles with timestamps, drops anything it couldn't see, and never fills a gap by guessing. The original, the annotated video and the reconstruction below play in sync.</p></div>
 <div class="note"><b>What this is.</b> MediaPipe Pose ran <b>locally</b> on each clip ${badge("pre")}; the saved landmarks drive everything on this page, including the skeleton drawn live in your browser. All angles are <b>2D estimates in the image plane</b> from one camera view. They aren't calibrated biomechanics, and there are no claims about speed, force or injury.</div>
 ${legend}
@@ -352,7 +352,7 @@ async function field(app) {
   const idx = await once("/api/public/motion/clips");
   let st = { a: 0, e: 0, clip: idx.clips[0].id };
   app.innerHTML = `<div class="room field"><div class="wrap">
-<div class="room-head"><div class="kicker">Praxis Field</div><h2>A parent submits a clip</h2>
+<div class="room-head"><h2>A parent submits a clip</h2>
 <p style="max-width:68ch">A fictional parent chooses an athlete, a sport, an event and a licensed sample clip. Each button below sends a real request to the same <code>/v1</code> API a customer would use, inside a private sandbox, and writes real rows to PostgreSQL. There are no uploads and no accounts.</p></div>
 <div class="note"><b>Fictional people.</b> The parent, the athletes and the events are invented. The clips are licensed stock footage of adults. Pose analysis for the clips ran offline ${badge("pre")}; the API stores those measurements, retrieves criteria with pgvector ${badge("live")} and drafts cited observations ${badge("rule")}.</div>
 <div class="stepper">
@@ -390,7 +390,7 @@ async function field(app) {
 async function coach(app) {
   const show = await once("/api/public/showcase");
   app.innerHTML = `<div class="room coach"><div class="wrap">
-<div class="room-head"><div class="kicker">Praxis Coach</div><h2>The human decides</h2>
+<div class="room-head"><h2>The human decides</h2>
 <p style="max-width:68ch">Every machine draft waits in a review inbox. The coach sees the cited evidence and the measured motion, then approves or rejects. The original draft is never overwritten, and exactly one reviewer can win a race to decide.</p></div>
 <div id="cbody"></div></div></div>`;
   const body = $("cbody");
@@ -468,7 +468,7 @@ async function lab(app) {
   const bm = ((ev.database_runs.find((r) => r.kind === "benchmark") || {}).result) || null;
   const nav = [["case", "Case study"], ["selfcheck", "Live self-check"], ["status", "Status"], ["map", "Competency map"], ["sql", "SQL lab"], ["bench", "Measured results"], ["retrieval", "Retrieval"], ["models", "Local models"], ["api", "API"], ["arch", "Architecture"], ["docs", "One-pager and script"], ["limits", "Limits"]];
   app.innerHTML = `<div class="room lab"><div class="wrap">
-<div class="room-head"><div class="kicker">Engineering Lab</div><h2>Inspect the engineering</h2><p style="max-width:70ch">PostgreSQL, SQL and FastAPI come first here: the schema, row-level security, the job queue, migrations, tests and measurements. The AI parts sit behind validators and a human reviewer. Everything below is open and read-only.</p></div>
+<div class="room-head"><h2>Inspect the engineering</h2><p style="max-width:70ch">PostgreSQL, SQL and FastAPI come first here: the schema, row-level security, the job queue, migrations, tests and measurements. The AI parts sit behind validators and a human reviewer. Everything below is open and read-only.</p></div>
 ${legend}<nav class="labnav" aria-label="Lab sections">${nav.map(([k, t]) => `<a href="#/lab/${k}">${t}</a>`).join("")}</nav>
 ${section("case", "Case study: defects, causes, fixes and tests", `<div class="feature md">${journal ? md(journal) : "<p>The case study is not available.</p>"}</div>`)}
 ${section("selfcheck", `Live self-check ${badge("live")}`, `<p>This runs the main path against this deployment from <i>your</i> browser: database readiness, the SQL lab, the API docs, sandbox creation, a motion submission, a coach review, and the trend query. Each line is a real request.</p><div class="row"><button id="runcheck">Run the self-check</button></div><div id="checkout"></div>`)}
@@ -519,14 +519,14 @@ function modelsHtml(lm) {
 <dl class="kv"><dt>Run date</dt><dd>${esc(lm.run_date)}</dd><dt>Hardware</dt><dd>${esc(lm.hardware)}</dd><dt>Libraries</dt><dd>Python ${esc(lm.python)}, torch ${esc(lm.torch)}, transformers ${esc(lm.transformers)}</dd><dt>Decoding</dt><dd>${esc(lm.decoding)}</dd><dt>Weights SHA-256</dt><dd class="mono small">${esc(lm.models.vision_language.weights_sha256.slice(0, 16))}… · ${esc(lm.models.instruction.weights_sha256.slice(0, 16))}…</dd><dt>Reproduce</dt><dd><code>python -m scripts.run_local_models --db $DATABASE_URL --models ./models</code> (about 2 GB of memory; not for the free web tier)</dd></dl>`;
 }
 function archSvg() {
-  return `<svg viewBox="0 0 940 300" role="img" aria-label="The browser calls FastAPI. FastAPI uses a connection pool to PostgreSQL with pgvector, row-level security and a jobs queue. An in-process worker claims jobs. A local ONNX model embeds queries. Offline scripts run MediaPipe, OpenCV and the small language models and publish saved results." style="width:100%;background:#fffdf8;border:1px solid var(--line);border-radius:12px">
-<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#17201f"/></marker></defs>
-<g font-family="system-ui" font-size="14" fill="#17201f" stroke="#17201f" stroke-width="1.4">
-<rect x="16" y="105" width="120" height="60" rx="10" fill="#f6f1e7"/><text x="76" y="140" text-anchor="middle" stroke="none">Browser</text>
-<rect x="190" y="85" width="190" height="100" rx="10" fill="#ecfdf5"/><text x="285" y="112" text-anchor="middle" stroke="none">FastAPI</text><text x="285" y="134" text-anchor="middle" font-size="12" stroke="none">typed models · rate limits</text><text x="285" y="152" text-anchor="middle" font-size="12" stroke="none">sandbox + API-key auth</text><text x="285" y="170" text-anchor="middle" font-size="12" stroke="none">ONNX MiniLM (live embed)</text>
-<rect x="450" y="30" width="230" height="170" rx="10" fill="#eff6ff"/><text x="565" y="58" text-anchor="middle" stroke="none">PostgreSQL 16</text><text x="565" y="82" text-anchor="middle" font-size="12" stroke="none">row-level security (FORCE)</text><text x="565" y="102" text-anchor="middle" font-size="12" stroke="none">pgvector + HNSW (256-d and 384-d)</text><text x="565" y="122" text-anchor="middle" font-size="12" stroke="none">jobs queue (SKIP LOCKED)</text><text x="565" y="142" text-anchor="middle" font-size="12" stroke="none">immutable AI drafts (trigger)</text><text x="565" y="162" text-anchor="middle" font-size="12" stroke="none">Alembic 0001 to 0005 · roles</text><text x="565" y="182" text-anchor="middle" font-size="12" stroke="none">metrics · reviews · evidence_runs</text>
-<rect x="450" y="225" width="230" height="38" rx="10" fill="#fffbeb"/><text x="565" y="249" text-anchor="middle" stroke="none">Worker (in-process on free tier)</text>
-<rect x="745" y="40" width="180" height="150" rx="10" fill="#fdeede"/><text x="835" y="66" text-anchor="middle" stroke="none">Offline, on a laptop-class CPU</text><text x="835" y="90" text-anchor="middle" font-size="12" stroke="none">MediaPipe Pose</text><text x="835" y="108" text-anchor="middle" font-size="12" stroke="none">OpenCV measurements</text><text x="835" y="126" text-anchor="middle" font-size="12" stroke="none">SmolVLM-256M · Qwen2.5-0.5B</text><text x="835" y="148" text-anchor="middle" font-size="12" stroke="none">writes JSON + video files,</text><text x="835" y="166" text-anchor="middle" font-size="12" stroke="none">seeded or replayed on the site</text>
+  return `<svg viewBox="0 0 940 300" role="img" aria-label="The browser calls FastAPI. FastAPI uses a connection pool to PostgreSQL with pgvector, row-level security and a jobs queue. An in-process worker claims jobs. A local ONNX model embeds queries. Offline scripts run MediaPipe, OpenCV and the small language models and publish saved results." style="width:100%;background:#ffffff;border:1px solid var(--line);border-radius:12px">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#0f1923"/></marker></defs>
+<g font-family="system-ui" font-size="14" fill="#0f1923" stroke="#0f1923" stroke-width="1.4">
+<rect x="16" y="105" width="120" height="60" rx="4" fill="#e8ecef"/><text x="76" y="140" text-anchor="middle" stroke="none">Browser</text>
+<rect x="190" y="85" width="190" height="100" rx="4" fill="#ecfdf5"/><text x="285" y="112" text-anchor="middle" stroke="none">FastAPI</text><text x="285" y="134" text-anchor="middle" font-size="12" stroke="none">typed models · rate limits</text><text x="285" y="152" text-anchor="middle" font-size="12" stroke="none">sandbox + API-key auth</text><text x="285" y="170" text-anchor="middle" font-size="12" stroke="none">ONNX MiniLM (live embed)</text>
+<rect x="450" y="30" width="230" height="170" rx="4" fill="#eff6ff"/><text x="565" y="58" text-anchor="middle" stroke="none">PostgreSQL 16</text><text x="565" y="82" text-anchor="middle" font-size="12" stroke="none">row-level security (FORCE)</text><text x="565" y="102" text-anchor="middle" font-size="12" stroke="none">pgvector + HNSW (256-d and 384-d)</text><text x="565" y="122" text-anchor="middle" font-size="12" stroke="none">jobs queue (SKIP LOCKED)</text><text x="565" y="142" text-anchor="middle" font-size="12" stroke="none">immutable AI drafts (trigger)</text><text x="565" y="162" text-anchor="middle" font-size="12" stroke="none">Alembic 0001 to 0005 · roles</text><text x="565" y="182" text-anchor="middle" font-size="12" stroke="none">metrics · reviews · evidence_runs</text>
+<rect x="450" y="225" width="230" height="38" rx="4" fill="#fffbeb"/><text x="565" y="249" text-anchor="middle" stroke="none">Worker (in-process on free tier)</text>
+<rect x="745" y="40" width="180" height="150" rx="4" fill="#d6ecea"/><text x="835" y="66" text-anchor="middle" stroke="none">Offline, on a laptop-class CPU</text><text x="835" y="90" text-anchor="middle" font-size="12" stroke="none">MediaPipe Pose</text><text x="835" y="108" text-anchor="middle" font-size="12" stroke="none">OpenCV measurements</text><text x="835" y="126" text-anchor="middle" font-size="12" stroke="none">SmolVLM-256M · Qwen2.5-0.5B</text><text x="835" y="148" text-anchor="middle" font-size="12" stroke="none">writes JSON + video files,</text><text x="835" y="166" text-anchor="middle" font-size="12" stroke="none">seeded or replayed on the site</text>
 <path d="M136 135H190M380 135H450M565 200V225M745 115H680" fill="none" marker-end="url(#ar)"/></g></svg>
 <p class="small muted">Pose estimation, image measurement and the two small language models run offline because they exceed the free web tier's 512 MB of memory; their outputs are published as files and database rows with provenance. The 23 MB embedding model does run in the web process. Runtime and migration credentials are separate roles; where the host allows only one, the app runs as the owner under <code>FORCE ROW LEVEL SECURITY</code>.</p>`;
 }
