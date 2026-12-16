@@ -101,12 +101,12 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 .room-head{padding:26px 0 20px;margin-bottom:18px;border-bottom:2px solid var(--ink)}
 .room-head h2{margin:.1em 0 .2em;font-size:clamp(2.1rem,5.4vw,3.6rem);font-weight:800;font-stretch:122%;letter-spacing:-.035em;line-height:1}
 .room.learn{--accent:var(--measure)}.room.motion{--accent:var(--motion)}.room.field{--accent:var(--measure)}.room.coach{--accent:var(--pen)}.room.lab{--accent:var(--ink)}
-.room.learn button:not(.alt):not(.plain),.room.learn .btn:not(.alt){background:var(--measure);border-color:var(--measure)}
-.room.motion button:not(.alt):not(.plain){background:var(--measure);border-color:var(--measure)}
-.room.field button:not(.alt):not(.plain){background:var(--measure);border-color:var(--measure)}
-.room.coach button:not(.alt):not(.plain){background:var(--pen);border-color:var(--pen)}
-.room.learn button:not(.alt):not(.plain):hover,.room.field button:not(.alt):not(.plain):hover,.room.motion button:not(.alt):not(.plain):hover{background:#08645f;border-color:#08645f}
-.room.coach button:not(.alt):not(.plain):hover{background:#a42816;border-color:#a42816}
+.room.learn button:not(.alt):not(.plain):not(.item):not(.clipopt):not(.thumb),.room.learn .btn:not(.alt){background:var(--measure);border-color:var(--measure)}
+.room.motion button:not(.alt):not(.plain):not(.item):not(.clipopt):not(.thumb){background:var(--measure);border-color:var(--measure)}
+.room.field button:not(.alt):not(.plain):not(.item):not(.clipopt):not(.thumb){background:var(--measure);border-color:var(--measure)}
+.room.coach button:not(.alt):not(.plain):not(.item):not(.clipopt):not(.thumb){background:var(--pen);border-color:var(--pen)}
+.room.learn button:not(.alt):not(.plain):not(.item):not(.clipopt):not(.thumb):hover,.room.field button:not(.alt):not(.plain):not(.item):not(.clipopt):not(.thumb):hover,.room.motion button:not(.alt):not(.plain):not(.item):not(.clipopt):not(.thumb):hover{background:#08645f;border-color:#08645f}
+.room.coach button:not(.alt):not(.plain):not(.item):not(.clipopt):not(.thumb):hover{background:#a42816;border-color:#a42816}
 button.alt{color:var(--accent);border-color:var(--accent)}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .thumb{padding:0;border:3px solid transparent;border-radius:var(--r);overflow:hidden;background:none;cursor:pointer;aspect-ratio:1;position:relative}
