@@ -1,0 +1,540 @@
+{
+ "photos": {
+  "plated_main": {
+   "description": {
+    "text": "In this image we can see a plate with food and some garnish.",
+    "seconds": 15.1,
+    "claim_check_passed": true,
+    "failures": [],
+    "status": "descriptive caption from a small model; may contain errors; never used to grade"
+   },
+   "grounded": {
+    "condition": "grounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The photograph has a sharpness score of 23.74, which is within the acceptable range.\",\n  \"points\": [\n    {\n      \"criterion\": \"sharpness\",\n      \"text\": \"The photograph has a sharpness score of 23.74, which is within the acceptable range.\"\n    }\n  ],\n  \"questions_for_coach\": [\"<= 20 words\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'sharpness' was not retrieved for this assessment",
+     "number: 20 does not match any stored measurement"
+    ],
+    "parsed": {
+     "summary": "The photograph has a sharpness score of 23.74, which is within the acceptable range.",
+     "points": [
+      {
+       "criterion": "sharpness",
+       "text": "The photograph has a sharpness score of 23.74, which is within the acceptable range."
+      }
+     ],
+     "questions_for_coach": [
+      "<= 20 words"
+     ]
+    },
+    "seconds": 11.3,
+    "prompt_tokens": 735,
+    "output_tokens": 95
+   },
+   "ungrounded": {
+    "condition": "ungrounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The photograph showed a plated dish with a clear, unblemished surface.\",\n  \"points\": [\n    {\"criterion\": \"image quality\", \"text\": \"The photograph is clear and unblemished, indicating good image quality.\"}\n  ],\n  \"questions_for_coach\": [\"Is there any visible damage or imperfections in the photograph?\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'image quality' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The photograph showed a plated dish with a clear, unblemished surface.",
+     "points": [
+      {
+       "criterion": "image quality",
+       "text": "The photograph is clear and unblemished, indicating good image quality."
+      }
+     ],
+     "questions_for_coach": [
+      "Is there any visible damage or imperfections in the photograph?"
+     ]
+    },
+    "seconds": 8.3,
+    "prompt_tokens": 151,
+    "output_tokens": 83
+   }
+  },
+  "sushi_platter": {
+   "description": {
+    "text": "In this image we can see a plate with food items and a bowl with some food items.",
+    "seconds": 14.9,
+    "claim_check_passed": true,
+    "failures": [],
+    "status": "descriptive caption from a small model; may contain errors; never used to grade"
+   },
+   "grounded": {
+    "condition": "grounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The photograph has a sharpness score of 34.19, which is within the acceptable range.\",\n  \"points\": [\n    {\n      \"criterion\": \"sharpness\",\n      \"text\": \"The photograph has a sharpness score of 34.19, which is within the acceptable range.\"\n    }\n  ],\n  \"questions_for_coach\": [\"<= 20 words\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'sharpness' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The photograph has a sharpness score of 34.19, which is within the acceptable range.",
+     "points": [
+      {
+       "criterion": "sharpness",
+       "text": "The photograph has a sharpness score of 34.19, which is within the acceptable range."
+      }
+     ],
+     "questions_for_coach": [
+      "<= 20 words"
+     ]
+    },
+    "seconds": 11.3,
+    "prompt_tokens": 733,
+    "output_tokens": 95
+   },
+   "ungrounded": {
+    "condition": "ungrounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The photograph showed a plated dish with a clear, unblemished surface.\",\n  \"points\": [\n    {\"criterion\": \"image quality\", \"text\": \"The photograph is clear and unblemished, indicating good image quality.\"}\n  ],\n  \"questions_for_coach\": [\"Is there any visible damage or imperfections in the photograph?\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'image quality' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The photograph showed a plated dish with a clear, unblemished surface.",
+     "points": [
+      {
+       "criterion": "image quality",
+       "text": "The photograph is clear and unblemished, indicating good image quality."
+      }
+     ],
+     "questions_for_coach": [
+      "Is there any visible damage or imperfections in the photograph?"
+     ]
+    },
+    "seconds": 8.3,
+    "prompt_tokens": 151,
+    "output_tokens": 83
+   }
+  },
+  "pancakes": {
+   "description": {
+    "text": "In this image, we can see a plate with a food item on it.",
+    "seconds": 14.7,
+    "claim_check_passed": true,
+    "failures": [],
+    "status": "descriptive caption from a small model; may contain errors; never used to grade"
+   },
+   "grounded": {
+    "condition": "grounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The photograph has a sharpness score of 654.91, which is within the acceptable range.\",\n  \"points\": [\n    {\n      \"criterion\": \"sharpness\",\n      \"text\": \"The photograph has a sharpness score of 654.91, which is within the acceptable range.\"\n    }\n  ],\n  \"questions_for_coach\": [\"<= 20 words\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'sharpness' was not retrieved for this assessment",
+     "number: 20 does not match any stored measurement"
+    ],
+    "parsed": {
+     "summary": "The photograph has a sharpness score of 654.91, which is within the acceptable range.",
+     "points": [
+      {
+       "criterion": "sharpness",
+       "text": "The photograph has a sharpness score of 654.91, which is within the acceptable range."
+      }
+     ],
+     "questions_for_coach": [
+      "<= 20 words"
+     ]
+    },
+    "seconds": 11.3,
+    "prompt_tokens": 734,
+    "output_tokens": 97
+   },
+   "ungrounded": {
+    "condition": "ungrounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The photograph showed a plated dish with a clear, unblemished surface.\",\n  \"points\": [\n    {\"criterion\": \"image quality\", \"text\": \"The photograph is clear and unblemished, indicating good image quality.\"}\n  ],\n  \"questions_for_coach\": [\"Is there any visible damage or imperfections in the photograph?\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'image quality' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The photograph showed a plated dish with a clear, unblemished surface.",
+     "points": [
+      {
+       "criterion": "image quality",
+       "text": "The photograph is clear and unblemished, indicating good image quality."
+      }
+     ],
+     "questions_for_coach": [
+      "Is there any visible damage or imperfections in the photograph?"
+     ]
+    },
+    "seconds": 8.2,
+    "prompt_tokens": 151,
+    "output_tokens": 83
+   }
+  },
+  "dry_pasta": {
+   "description": {
+    "text": "In the center of the image there are two red bowls and a bowl with pasta in it. On the right side of the image there are tomatoes and a fork.",
+    "seconds": 15.0,
+    "claim_check_passed": true,
+    "failures": [],
+    "status": "descriptive caption from a small model; may contain errors; never used to grade"
+   },
+   "grounded": {
+    "condition": "grounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The image has a high edge density and a low centre weight, indicating a crowded and textured environment.\",\n  \"points\": [\n    {\n      \"criterion\": \"visual_busyness\",\n      \"text\": \"The image has a high edge density and a low centre weight, indicating a crowded and textured environment.\"\n    },\n    {\n      \"criterion\": \"dark_regions\",\n      \"text\": \"The image has a high edge density and a low centre weight, indicating a crowded and textured environment.\"\n    }\n  ],\n  \"questions_for_coach\": [\"The image has a high edge density and a low centre weight, indicating a crowded and textured environment.\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'dark_regions' was not retrieved for this assessment",
+     "criterion: 'visual_busyness' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The image has a high edge density and a low centre weight, indicating a crowded and textured environment.",
+     "points": [
+      {
+       "criterion": "visual_busyness",
+       "text": "The image has a high edge density and a low centre weight, indicating a crowded and textured environment."
+      },
+      {
+       "criterion": "dark_regions",
+       "text": "The image has a high edge density and a low centre weight, indicating a crowded and textured environment."
+      }
+     ],
+     "questions_for_coach": [
+      "The image has a high edge density and a low centre weight, indicating a crowded and textured environment."
+     ]
+    },
+    "seconds": 16.1,
+    "prompt_tokens": 738,
+    "output_tokens": 145
+   },
+   "ungrounded": {
+    "condition": "ungrounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The photograph showed a plated dish with a clear, unblemished surface.\",\n  \"points\": [\n    {\"criterion\": \"image quality\", \"text\": \"The photograph is clear and unblemished, indicating good image quality.\"}\n  ],\n  \"questions_for_coach\": [\"Is there any visible damage or imperfections in the photograph?\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'image quality' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The photograph showed a plated dish with a clear, unblemished surface.",
+     "points": [
+      {
+       "criterion": "image quality",
+       "text": "The photograph is clear and unblemished, indicating good image quality."
+      }
+     ],
+     "questions_for_coach": [
+      "Is there any visible damage or imperfections in the photograph?"
+     ]
+    },
+    "seconds": 8.2,
+    "prompt_tokens": 151,
+    "output_tokens": 83
+   }
+  },
+  "dark_toast": {
+   "description": {
+    "text": "In this image we can see two pieces of bread on a plate.",
+    "seconds": 14.5,
+    "claim_check_passed": true,
+    "failures": [],
+    "status": "descriptive caption from a small model; may contain errors; never used to grade"
+   },
+   "grounded": {
+    "condition": "grounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The image has a high level of darkness, with a sharp focus and a wide range of colours.\",\n  \"points\": [\n    {\n      \"criterion\": \"sharpness\",\n      \"text\": \"Sharpness: 1259.0571\"\n    },\n    {\n      \"criterion\": \"colour_variety\",\n      \"text\": \"Colour Variety: 0.2606\"\n    },\n    {\n      \"criterion\": \"edge_density\",\n      \"text\": \"Edge Density: 0.0743\"\n    },\n    {\n      \"criterion\": \"browning_ratio\",\n      \"text\": \"Browning Ratio: 0.4346\"\n    },\n    {\n      \"criterion\": \"dark_pixel_ratio\",\n      \"text\": \"Dark Pixel Ratio: 0.2104\"\n    }\n  ],\n  \"questions_for_coach\": [\"What is the overall colour range of the image?\", \"How does the image compare to other images in terms of colour variation?\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'browning_ratio' was not retrieved for this assessment",
+     "criterion: 'colour_variety' was not retrieved for this assessment",
+     "criterion: 'dark_pixel_ratio' was not retrieved for this assessment",
+     "criterion: 'edge_density' was not retrieved for this assessment",
+     "criterion: 'sharpness' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The image has a high level of darkness, with a sharp focus and a wide range of colours.",
+     "points": [
+      {
+       "criterion": "sharpness",
+       "text": "Sharpness: 1259.0571"
+      },
+      {
+       "criterion": "colour_variety",
+       "text": "Colour Variety: 0.2606"
+      },
+      {
+       "criterion": "edge_density",
+       "text": "Edge Density: 0.0743"
+      },
+      {
+       "criterion": "browning_ratio",
+       "text": "Browning Ratio: 0.4346"
+      },
+      {
+       "criterion": "dark_pixel_ratio",
+       "text": "Dark Pixel Ratio: 0.2104"
+      }
+     ],
+     "questions_for_coach": [
+      "What is the overall colour range of the image?",
+      "How does the image compare to other images in terms of colour variation?"
+     ]
+    },
+    "seconds": 22.6,
+    "prompt_tokens": 750,
+    "output_tokens": 227
+   },
+   "ungrounded": {
+    "condition": "ungrounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The photograph showed a plated dish with a clear, unblemished surface.\",\n  \"points\": [\n    {\"criterion\": \"image quality\", \"text\": \"The photograph is clear and unblemished, indicating good image quality.\"}\n  ],\n  \"questions_for_coach\": [\"Is there any visible damage or imperfections in the photograph?\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'image quality' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The photograph showed a plated dish with a clear, unblemished surface.",
+     "points": [
+      {
+       "criterion": "image quality",
+       "text": "The photograph is clear and unblemished, indicating good image quality."
+      }
+     ],
+     "questions_for_coach": [
+      "Is there any visible damage or imperfections in the photograph?"
+     ]
+    },
+    "seconds": 8.1,
+    "prompt_tokens": 151,
+    "output_tokens": 83
+   }
+  },
+  "leftovers": {
+   "description": {
+    "text": "In this image, we can see plates with food on it. There are spoons and forks. We can see a glass and a bottle.",
+    "seconds": 15.0,
+    "claim_check_passed": true,
+    "failures": [],
+    "status": "descriptive caption from a small model; may contain errors; never used to grade"
+   },
+   "grounded": {
+    "condition": "grounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The image has a high edge density, dark regions, and a sharp focus, but lacks visual busyness and composition.\",\n  \"points\": [\n    {\n      \"criterion\": \"visual_busyness\",\n      \"text\": \"The image has a high edge density, dark regions, and a sharp focus, but lacks visual busyness and composition.\"\n    },\n    {\n      \"criterion\": \"dark_regions\",\n      \"text\": \"The image has a high edge density, dark regions, and a sharp focus, but lacks visual busyness and composition.\"\n    },\n    {\n      \"criterion\": \"composition\",\n      \"text\": \"The image has a high edge density, dark regions, and a sharp focus, but lacks visual busyness and composition.\"\n    }\n  ],\n  \"questions_for_coach\": [\"Does the image have a high edge density? Does it have dark regions? Does it have a sharp focus?\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'composition' was not retrieved for this assessment",
+     "criterion: 'dark_regions' was not retrieved for this assessment",
+     "criterion: 'visual_busyness' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The image has a high edge density, dark regions, and a sharp focus, but lacks visual busyness and composition.",
+     "points": [
+      {
+       "criterion": "visual_busyness",
+       "text": "The image has a high edge density, dark regions, and a sharp focus, but lacks visual busyness and composition."
+      },
+      {
+       "criterion": "dark_regions",
+       "text": "The image has a high edge density, dark regions, and a sharp focus, but lacks visual busyness and composition."
+      },
+      {
+       "criterion": "composition",
+       "text": "The image has a high edge density, dark regions, and a sharp focus, but lacks visual busyness and composition."
+      }
+     ],
+     "questions_for_coach": [
+      "Does the image have a high edge density? Does it have dark regions? Does it have a sharp focus?"
+     ]
+    },
+    "seconds": 20.6,
+    "prompt_tokens": 737,
+    "output_tokens": 205
+   },
+   "ungrounded": {
+    "condition": "ungrounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The photograph showed a plated dish with a clear, unblemished surface.\",\n  \"points\": [\n    {\"criterion\": \"image quality\", \"text\": \"The photograph is clear and unblemished, indicating good image quality.\"}\n  ],\n  \"questions_for_coach\": [\"Is there any visible damage or imperfections in the photograph?\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'image quality' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The photograph showed a plated dish with a clear, unblemished surface.",
+     "points": [
+      {
+       "criterion": "image quality",
+       "text": "The photograph is clear and unblemished, indicating good image quality."
+      }
+     ],
+     "questions_for_coach": [
+      "Is there any visible damage or imperfections in the photograph?"
+     ]
+    },
+    "seconds": 7.2,
+    "prompt_tokens": 151,
+    "output_tokens": 83
+   }
+  }
+ },
+ "clips": {
+  "6541665": {
+   "grounded": {
+    "condition": "grounded",
+    "raw_output": "```json\n{\n  \"summary\": \"Measured angles and metrics across various golf-related measurements.\",\n  \"points\": [\n    {\n      \"criterion\": \"golf-v1#occlusion\",\n      \"text\": \"Unclear occlusion coverage (59.6%)\"\n    },\n    {\n      \"criterion\": \"golf-v1#trunk\",\n      \"text\": \"Unclear trunk lean range (35.46 to 89.48 degrees)\"\n    },\n    {\n      \"criterion\": \"golf-v1#phases\",\n      \"text\": \"Meets phase criteria (top of backswing and contact window)\"\n    },\n    {\n      \"criterion\": \"golf-v1#view\",\n      \"text\": \"Unclear view coverage (287 frames)\"\n    },\n    {\n      \"criterion\": \"golf-v1#elbow\",\n      \"text\": \"Unclear elbow angle range (102.62 to 175.75 degrees)\"\n    },\n    {\n      \"criterion\": \"golf-v1#knee\",\n      \"text\": \"Unclear knee flexion angle range (150.94 to 179.91 degrees)\"\n    }\n  ],\n  \"questions_for_coach\": [\"What is the average elbow angle?\", \"What is the maximum knee flexion angle?\"]\n}\n```",
+    "validated": true,
+    "failures": [],
+    "parsed": {
+     "summary": "Measured angles and metrics across various golf-related measurements.",
+     "points": [
+      {
+       "criterion": "golf-v1#occlusion",
+       "text": "Unclear occlusion coverage (59.6%)"
+      },
+      {
+       "criterion": "golf-v1#trunk",
+       "text": "Unclear trunk lean range (35.46 to 89.48 degrees)"
+      },
+      {
+       "criterion": "golf-v1#phases",
+       "text": "Meets phase criteria (top of backswing and contact window)"
+      },
+      {
+       "criterion": "golf-v1#view",
+       "text": "Unclear view coverage (287 frames)"
+      },
+      {
+       "criterion": "golf-v1#elbow",
+       "text": "Unclear elbow angle range (102.62 to 175.75 degrees)"
+      },
+      {
+       "criterion": "golf-v1#knee",
+       "text": "Unclear knee flexion angle range (150.94 to 179.91 degrees)"
+      }
+     ],
+     "questions_for_coach": [
+      "What is the average elbow angle?",
+      "What is the maximum knee flexion angle?"
+     ]
+    },
+    "seconds": 32.3,
+    "prompt_tokens": 1056,
+    "output_tokens": 294
+   },
+   "ungrounded": {
+    "condition": "ungrounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The coach should focus on the accuracy and precision of the video analysis.\",\n  \"points\": [\n    {\n      \"criterion\": \"Video Analysis\",\n      \"text\": \"The coach should ensure the video captures the golfer's swing accurately.\"\n    }\n  ],\n  \"questions_for_coach\": [\"What specific aspects of the video analysis did you find lacking?\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'Video Analysis' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The coach should focus on the accuracy and precision of the video analysis.",
+     "points": [
+      {
+       "criterion": "Video Analysis",
+       "text": "The coach should ensure the video captures the golfer's swing accurately."
+      }
+     ],
+     "questions_for_coach": [
+      "What specific aspects of the video analysis did you find lacking?"
+     ]
+    },
+    "seconds": 8.3,
+    "prompt_tokens": 151,
+    "output_tokens": 86
+   }
+  },
+  "6541842": {
+   "grounded": {
+    "condition": "grounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The measurements show a range of elbow angle, knee flexion, and trunk lean.\",\n  \"points\": [\n    {\n      \"criterion\": \"golf-v1#elbow\",\n      \"text\": \"The elbow joint angle measured in the image plane through the swing.\"\n    },\n    {\n      \"criterion\": \"golf-v1#knee\",\n      \"text\": \"Knee flexion angle in the image plane, tracked over time.\"\n    },\n    {\n      \"criterion\": \"golf-v1#phases\",\n      \"text\": \"Address, backswing, downswing, contact window and finish are located from the height of the wrists over time.\"\n    }\n  ],\n  \"questions_for_coach\": [\"<= 20 words\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "number: 20 does not match any stored measurement"
+    ],
+    "parsed": {
+     "summary": "The measurements show a range of elbow angle, knee flexion, and trunk lean.",
+     "points": [
+      {
+       "criterion": "golf-v1#elbow",
+       "text": "The elbow joint angle measured in the image plane through the swing."
+      },
+      {
+       "criterion": "golf-v1#knee",
+       "text": "Knee flexion angle in the image plane, tracked over time."
+      },
+      {
+       "criterion": "golf-v1#phases",
+       "text": "Address, backswing, downswing, contact window and finish are located from the height of the wrists over time."
+      }
+     ],
+     "questions_for_coach": [
+      "<= 20 words"
+     ]
+    },
+    "seconds": 19.4,
+    "prompt_tokens": 956,
+    "output_tokens": 169
+   },
+   "ungrounded": {
+    "condition": "ungrounded",
+    "raw_output": "```json\n{\n  \"summary\": \"The coach should focus on the accuracy and precision of the video analysis.\",\n  \"points\": [\n    {\n      \"criterion\": \"Video Analysis\",\n      \"text\": \"The coach should ensure the video captures the golfer's swing accurately.\"\n    }\n  ],\n  \"questions_for_coach\": [\"What specific aspects of the video analysis did you find lacking?\"]\n}\n```",
+    "validated": false,
+    "failures": [
+     "criterion: 'Video Analysis' was not retrieved for this assessment"
+    ],
+    "parsed": {
+     "summary": "The coach should focus on the accuracy and precision of the video analysis.",
+     "points": [
+      {
+       "criterion": "Video Analysis",
+       "text": "The coach should ensure the video captures the golfer's swing accurately."
+      }
+     ],
+     "questions_for_coach": [
+      "What specific aspects of the video analysis did you find lacking?"
+     ]
+    },
+    "seconds": 8.3,
+    "prompt_tokens": 151,
+    "output_tokens": 86
+   }
+  }
+ },
+ "provenance": {
+  "run_date": "2026-12-15",
+  "hardware": "x86_64, 2 CPU threads, no GPU",
+  "python": "3.12.3",
+  "torch": "2.15.0+cu132",
+  "transformers": "4.57.6",
+  "decoding": "greedy (do_sample=False), repetition_penalty 1.05 for the instruction model",
+  "ran_on": "build machine, offline; replayed by the web service, never run there",
+  "models": {
+   "vision_language": {
+    "name": "HuggingFaceTB/SmolVLM-256M-Instruct",
+    "license": "Apache-2.0",
+    "weights_sha256": "74dea5904032e5ae99a2e0eef5179e6ac0f1dedc3ab0c7c2a5d4d387c843203e",
+    "source": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct"
+   },
+   "instruction": {
+    "name": "Qwen/Qwen2.5-0.5B-Instruct",
+    "license": "Apache-2.0",
+    "weights_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+    "source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"
+   }
+  },
+  "evaluation": {
+   "inputs": 8,
+   "note": "Prompts were written and adjusted while looking at these same inputs, so rates describe this prototype, not the model in general.",
+   "grounded": {
+    "n": 8,
+    "json_parsed": 1.0,
+    "all_checks_passed": 0.125,
+    "invented_numbers": 0.375,
+    "unsupported_claims": 0.0,
+    "uncited_or_unretrieved_criteria": 0.75
+   },
+   "ungrounded": {
+    "n": 8,
+    "json_parsed": 1.0,
+    "all_checks_passed": 0.0,
+    "invented_numbers": 0.0,
+    "unsupported_claims": 0.0,
+    "uncited_or_unretrieved_criteria": 1.0
+   }
+  }
+ }
+}

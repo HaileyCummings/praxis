@@ -1,0 +1,76 @@
+{
+ "clip_id": "pexels-6541665",
+ "notice": "2D estimates from one camera view. Not calibrated biomechanics. Not validated for injury or performance prediction.",
+ "video": {
+  "sha256_of_downloaded_file": "18357268f28bbf375f3301365991583f9984bbde9fa0bea3816129f536bf5c08",
+  "fps": 25.0,
+  "width": 1080,
+  "height": 1920,
+  "frames": 287,
+  "seconds": 11.48
+ },
+ "inference": {
+  "tool": "MediaPipe Pose (legacy mp.solutions.pose)",
+  "mediapipe": "0.10.21",
+  "opencv": "4.11.0",
+  "model_complexity": 1,
+  "smooth_landmarks": true,
+  "min_visibility_for_metric": 0.5,
+  "ran_on": "local CPU, offline, preprocessed; not run on the Render web service"
+ },
+ "frames_with_pose": 287,
+ "frames_without_pose": 0,
+ "coverage_by_metric": {
+  "left_elbow": 0.596,
+  "right_elbow": 0.847,
+  "left_knee": 0.763,
+  "right_knee": 1.0,
+  "left_shoulder": 0.606,
+  "right_shoulder": 0.871,
+  "left_hip": 0.763,
+  "right_hip": 1.0,
+  "shoulder_line_tilt": 1.0,
+  "hip_line_tilt": 1.0,
+  "trunk_lean": 1.0
+ },
+ "phases": [
+  {
+   "phase": "address",
+   "start_ms": 0,
+   "end_ms": 1240,
+   "method": "rule-based heuristic on mean wrist height; not coach-labelled"
+  },
+  {
+   "phase": "backswing",
+   "start_ms": 1240,
+   "end_ms": 2720,
+   "method": "rule-based heuristic on mean wrist height; not coach-labelled"
+  },
+  {
+   "phase": "downswing",
+   "start_ms": 2720,
+   "end_ms": 3800,
+   "method": "rule-based heuristic on mean wrist height; not coach-labelled"
+  },
+  {
+   "phase": "contact_window",
+   "start_ms": 3800,
+   "end_ms": 4040,
+   "method": "rule-based heuristic on mean wrist height; not coach-labelled"
+  },
+  {
+   "phase": "follow_through_and_finish",
+   "start_ms": 4040,
+   "end_ms": 11440,
+   "method": "rule-based heuristic on mean wrist height; not coach-labelled"
+  }
+ ],
+ "phase_notes": {
+  "baseline_wrist_y": 0.5587,
+  "top_wrist_y": 0.2588,
+  "lowest_hands_after_top_y": 0.5163,
+  "top_ms": 2720,
+  "contact_window_center_ms": 3920,
+  "caution": "Boundaries are approximate. Wrist height can miss the true moment of ball contact; the window is +/-120 ms around the lowest hands."
+ }
+}

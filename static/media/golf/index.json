@@ -1,0 +1,156 @@
+{
+ "license": {
+  "name": "Pexels License",
+  "url": "https://www.pexels.com/license/",
+  "creator": "Kampus Production",
+  "creator_url": "https://www.pexels.com/@kampus/",
+  "published_on_pexels": "2021-01-19",
+  "attribution_required": false,
+  "limits_noted": [
+   "Identifiable people may not appear in a bad light or in a way that is offensive.",
+   "Do not imply endorsement by the people shown.",
+   "Do not redistribute or sell the clip on other stock platforms or as an unaltered product."
+  ],
+  "checked_on": "2026-12-15",
+  "subject_age_note": "Pexels does not state subject age; the people appear to be adults (judged visually, not a Pexels attribute)."
+ },
+ "clips": [
+  {
+   "id": "6541665",
+   "title": "Side view, full body",
+   "view": "side view, camera roughly level with the hips",
+   "page": "https://www.pexels.com/video/a-woman-playing-golf-6541665/",
+   "description_on_page": "Woman golfer swings on a sunny course, showcasing skill and grace",
+   "dir": "/static/media/golf/6541665",
+   "frames": 287,
+   "fps": 25.0,
+   "seconds": 11.48,
+   "coverage": {
+    "left_elbow": 0.596,
+    "right_elbow": 0.847,
+    "left_knee": 0.763,
+    "right_knee": 1.0,
+    "left_shoulder": 0.606,
+    "right_shoulder": 0.871,
+    "left_hip": 0.763,
+    "right_hip": 1.0,
+    "shoulder_line_tilt": 1.0,
+    "hip_line_tilt": 1.0,
+    "trunk_lean": 1.0
+   },
+   "phases": [
+    {
+     "phase": "address",
+     "start_ms": 0,
+     "end_ms": 1240,
+     "method": "rule-based heuristic on mean wrist height; not coach-labelled"
+    },
+    {
+     "phase": "backswing",
+     "start_ms": 1240,
+     "end_ms": 2720,
+     "method": "rule-based heuristic on mean wrist height; not coach-labelled"
+    },
+    {
+     "phase": "downswing",
+     "start_ms": 2720,
+     "end_ms": 3800,
+     "method": "rule-based heuristic on mean wrist height; not coach-labelled"
+    },
+    {
+     "phase": "contact_window",
+     "start_ms": 3800,
+     "end_ms": 4040,
+     "method": "rule-based heuristic on mean wrist height; not coach-labelled"
+    },
+    {
+     "phase": "follow_through_and_finish",
+     "start_ms": 4040,
+     "end_ms": 11440,
+     "method": "rule-based heuristic on mean wrist height; not coach-labelled"
+    }
+   ],
+   "phase_notes": {
+    "baseline_wrist_y": 0.5587,
+    "top_wrist_y": 0.2588,
+    "lowest_hands_after_top_y": 0.5163,
+    "top_ms": 2720,
+    "contact_window_center_ms": 3920,
+    "caution": "Boundaries are approximate. Wrist height can miss the true moment of ball contact; the window is +/-120 ms around the lowest hands."
+   },
+   "source_sha256": "18357268f28bbf375f3301365991583f9984bbde9fa0bea3816129f536bf5c08",
+   "inference": {
+    "tool": "MediaPipe Pose (legacy mp.solutions.pose)",
+    "mediapipe": "0.10.21",
+    "opencv": "4.11.0",
+    "model_complexity": 1,
+    "smooth_landmarks": true,
+    "min_visibility_for_metric": 0.5,
+    "ran_on": "local CPU, offline, preprocessed; not run on the Render web service"
+   },
+   "comparison": {
+    "samples": 101,
+    "mean_abs_diff_deg": 2.07,
+    "max_abs_diff_deg": 5.26,
+    "max_diff_at_normalised_time": 0.15,
+    "reference_approved_by": "none: hypothetical reference, not coach-approved",
+    "notice": "Angle differences over normalised time only; no speed, force or injury claims.",
+    "metric": "trunk_lean",
+    "window_ms": [
+     1240,
+     4040
+    ],
+    "reference": {
+     "kind": "hypothetical",
+     "definition": "trunk angle held at its median address value",
+     "address_value_deg": 34.27
+    },
+    "measured_range_deg": [
+     28.99,
+     35.37
+    ],
+    "samples_measured": 71
+   }
+  },
+  {
+   "id": "6541842",
+   "title": "Behind view, far limbs hidden",
+   "view": "from behind the golfer",
+   "page": "https://www.pexels.com/video/a-man-playing-golf-6541842/",
+   "description_on_page": "Man hitting golf ball on a sunny day at a beautiful course.",
+   "dir": "/static/media/golf/6541842",
+   "frames": 276,
+   "fps": 25.0,
+   "seconds": 11.04,
+   "coverage": {
+    "left_elbow": 0.0,
+    "right_elbow": 0.322,
+    "left_knee": 0.065,
+    "right_knee": 1.0,
+    "left_shoulder": 0.0,
+    "right_shoulder": 1.0,
+    "left_hip": 0.065,
+    "right_hip": 1.0,
+    "shoulder_line_tilt": 1.0,
+    "hip_line_tilt": 1.0,
+    "trunk_lean": 1.0
+   },
+   "phases": [],
+   "phase_notes": {
+    "reason": "the first rise of the hands is under 15% of frame height; phases withheld as insufficient evidence",
+    "first_rise": 0.0684
+   },
+   "source_sha256": "6de535895b27435c760b3fccadea8b21df963c51bc08cddad690f26dbb8b129f",
+   "inference": {
+    "tool": "MediaPipe Pose (legacy mp.solutions.pose)",
+    "mediapipe": "0.10.21",
+    "opencv": "4.11.0",
+    "model_complexity": 1,
+    "smooth_landmarks": true,
+    "min_visibility_for_metric": 0.5,
+    "ran_on": "local CPU, offline, preprocessed; not run on the Render web service"
+   },
+   "comparison": null
+  }
+ ]
+}

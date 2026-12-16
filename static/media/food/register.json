@@ -1,0 +1,84 @@
+{
+ "license": "Pexels License",
+ "license_url": "https://www.pexels.com/license/",
+ "photos": [
+  {
+   "id": "28705621",
+   "key": "plated_main",
+   "title": "Refined plating",
+   "source_url": "https://www.pexels.com/photo/gourmet-fine-dining-plate-with-sauce-and-herbs-28705621/",
+   "creator_handle": "filipp-romanovski-297235844",
+   "creator_url": "https://www.pexels.com/@filipp-romanovski-297235844/",
+   "license": "Pexels License",
+   "license_url": "https://www.pexels.com/license/",
+   "description_on_page": "A gourmet dish featuring a main meat portion, potatoes, greens, and a dark sauce, elegantly plated.",
+   "file": "/static/media/food/28705621.jpg",
+   "date_verified": "2026-12-15"
+  },
+  {
+   "id": "10562410",
+   "key": "sushi_platter",
+   "title": "Sushi platter",
+   "source_url": "https://www.pexels.com/photo/photography-of-sushi-10562410/",
+   "creator_handle": "maria-buloczka-152150505",
+   "creator_url": "https://www.pexels.com/@maria-buloczka-152150505/",
+   "license": "Pexels License",
+   "license_url": "https://www.pexels.com/license/",
+   "description_on_page": "An elegant display of assorted sushi on a black platter with wasabi and ginger.",
+   "file": "/static/media/food/10562410.jpg",
+   "date_verified": "2026-12-15"
+  },
+  {
+   "id": "37304948",
+   "key": "pancakes",
+   "title": "Pancake stack with syrup",
+   "source_url": "https://www.pexels.com/photo/delicious-stack-of-pancakes-with-maple-syrup-37304948/",
+   "creator_handle": "hazem-kooli-2160704344",
+   "creator_url": "https://www.pexels.com/@hazem-kooli-2160704344/",
+   "license": "Pexels License",
+   "license_url": "https://www.pexels.com/license/",
+   "description_on_page": "A stack of golden pancakes drizzled with maple syrup on a decorative plate.",
+   "file": "/static/media/food/37304948.jpg",
+   "date_verified": "2026-12-15"
+  },
+  {
+   "id": "5472025",
+   "key": "dry_pasta",
+   "title": "Penne in red bowls",
+   "source_url": "https://www.pexels.com/photo/penne-pasta-dish-on-red-bowl-beside-forks-5472025/",
+   "creator_handle": "ines-iachelini-301791",
+   "creator_url": "https://www.pexels.com/@ines-iachelini-301791/",
+   "license": "Pexels License",
+   "license_url": "https://www.pexels.com/license/",
+   "description_on_page": "Penne pasta in red bowls with basil and tomatoes.",
+   "file": "/static/media/food/5472025.jpg",
+   "date_verified": "2026-12-15"
+  },
+  {
+   "id": "7696923",
+   "key": "dark_toast",
+   "title": "Darkened toast",
+   "source_url": "https://www.pexels.com/photo/brown-breads-on-white-ceramic-plate-7696923/",
+   "creator_handle": "cottonbro",
+   "creator_url": "https://www.pexels.com/@cottonbro/",
+   "license": "Pexels License",
+   "license_url": "https://www.pexels.com/license/",
+   "description_on_page": "Two slices of burnt toast served on a white ceramic plate.",
+   "file": "/static/media/food/7696923.jpg",
+   "date_verified": "2026-12-15"
+  },
+  {
+   "id": "4997810",
+   "key": "leftovers",
+   "title": "Table after a meal",
+   "source_url": "https://www.pexels.com/photo/plates-with-leftover-food-on-table-4997810/",
+   "creator_handle": "rachel-claire",
+   "creator_url": "https://www.pexels.com/@rachel-claire/",
+   "license": "Pexels License",
+   "license_url": "https://www.pexels.com/license/",
+   "description_on_page": "Plates with remains of various dishes left after a dinner, seen from above.",
+   "file": "/static/media/food/4997810.jpg",
+   "date_verified": "2026-12-15"
+  }
+ ]
+}
