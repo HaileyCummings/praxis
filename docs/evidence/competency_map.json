@@ -11,6 +11,10 @@
     {
      "path": "migrations/sql/0002_roles_and_functions.sql",
      "label": "roles, SECURITY DEFINER"
+    },
+    {
+     "path": "migrations/sql/0006_domains.sql",
+     "label": "domain registry, append-only evidence_events, security_invoker view"
     }
    ],
    "evidence": [
@@ -25,6 +29,14 @@
     {
      "path": "docs/evidence/benchmark.json",
      "label": "benchmark plans"
+    },
+    {
+     "path": "tests/test_domains.py",
+     "label": "test_annotation_workflow_and_append_only_evidence"
+    },
+    {
+     "path": "tests/test_domains.py",
+     "label": "test_unregistered_domain_cannot_have_a_rubric"
     }
    ],
    "limits": "Tested on PostgreSQL 16.16 locally, not on Render's managed instance."
@@ -404,6 +416,62 @@
     }
    ],
    "limits": "Single instance. The edge filter that blocks injection-style strings with a 403 belongs to the hosting provider, not to this code; the application rejects the same input with 422 on its own."
+  },
+  {
+   "skill": "Domain-general design (one engine, many applications)",
+   "code": [
+    {
+     "path": "app/motion_sessions.py",
+     "label": "MotionDomain registry and generalised import"
+    },
+    {
+     "path": "app/officiate.py",
+     "label": "gymnastics adapter"
+    },
+    {
+     "path": "app/automotive.py",
+     "label": "vehicle adapter"
+    },
+    {
+     "path": "app/sqllab.py",
+     "label": "five domain-aware queries"
+    }
+   ],
+   "evidence": [
+    {
+     "path": "tests/test_domains.py",
+     "label": "domain validation, retrieval scoping, idempotency, tenant isolation"
+    },
+    {
+     "path": "docs/evidence/test_results.json",
+     "label": "164 passed, 3 runs"
+    }
+   ],
+   "limits": "Two preprocessed clips (one gymnastics, one vehicle test). The adapters were run offline; the deployed app imports their output."
+  },
+  {
+   "skill": "Computer vision (pose estimation and feature tracking)",
+   "code": [
+    {
+     "path": "scripts/analyze_gymnastics_footage.py",
+     "label": "MediaPipe Pose, rule-based observations"
+    },
+    {
+     "path": "scripts/analyze_vehicle_footage.py",
+     "label": "OpenCV Lucas-Kanade tracking, RANSAC rigid fit"
+    }
+   ],
+   "evidence": [
+    {
+     "path": "static/media/automotive/10000-19/analysis.json",
+     "label": "15 of 120 points survive contact"
+    },
+    {
+     "path": "static/media/gymnastics/gym-6572845/analysis.json",
+     "label": "coverage by metric"
+    }
+   ],
+   "limits": "Pixels only, no calibration. Left-side pose coverage is 20 to 49 percent on the gymnastics clip. No finite element comparison exists."
   }
  ]
 }
