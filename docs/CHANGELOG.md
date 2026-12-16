@@ -3,6 +3,9 @@
 ## Release candidate
 
 ### Fixed
+- The "Coming to Los Angeles 2028?" band on the Officiate page had near-white headings on a light background, because the dark Motion room's heading and ink colors leaked into it. The band now restores its own colors.
+- The architecture diagram in the Lab no longer overflows its boxes (Offline, PostgreSQL and the model line).
+- Documented that the interactive `/docs` page loads Swagger UI from the jsDelivr CDN.
 - Navigating away from a page while its requests were still running no longer raises errors. Each route has a lifecycle: pending reads are canceled, late continuations are dropped, and late DOM writes are no-ops.
 - The default SQL query now returns rows for a first-time visitor. The catalog names the curated athlete with the most approved sessions, and the Lab selects that athlete and runs the query on first view.
 - `POST /v1/motion/sessions` now compares the event label as well as the rubric, athlete and clip. Same key with a different payload returns 409.

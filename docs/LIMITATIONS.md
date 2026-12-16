@@ -22,6 +22,7 @@
 - Free Render web service: about 50 seconds to wake after 15 idle minutes, 512 MB of memory.
 - The free Render database expires on January 14, 2027 and must be recreated.
 - Benchmarks were measured on the build machine, not on Render.
+- The interactive API page at `/docs` loads Swagger UI from the jsDelivr CDN, so opening it makes third-party requests. The application pages make none. The same contract is available as `/openapi.json`.
 - There is no narrated recording; the script needs Hailey's voice.
 
 ## Officiate and Automotive
