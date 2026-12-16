@@ -1,4 +1,4 @@
-"""Builds the labelled SYNTHETIC motion demo: a drawn stick figure whose left elbow flexes on a script. The
+"""Builds the labeled SYNTHETIC motion demo: a drawn stick figure whose left elbow flexes on a script. The
 'landmarks' are computed from that script and injected, so no pose DETECTION happens here. It demonstrates the
 overlay / skeleton / timestamped-metrics pipeline end to end. It is NOT footage of a person and NOT a swing."""
 import json, math, shutil, sys, tempfile
@@ -15,7 +15,7 @@ def scripted_angles(i):
     return 150 - 90 * math.sin(math.pi * t), 165 - 25 * math.sin(2 * math.pi * t) ** 2   # elbow, knee (degrees)
 
 def pose(i):
-    """Landmarks built in PIXEL geometry (so the true joint angles are exactly the scripted ones), then normalised."""
+    """Landmarks built in PIXEL geometry (so the true joint angles are exactly the scripted ones), then normalized."""
     elbow, knee = scripted_angles(i)
     P = lambda x, y, v=.98: (x / W, y / H, v)
     cx, L = W / 2, 0.15 * H                                   # segment length in pixels

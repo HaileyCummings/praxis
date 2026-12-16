@@ -93,7 +93,7 @@ async def test_automotive_draft_states_its_limits_and_pixel_units(client):
     j = (await start(client, hdr, info, "automotive", "10000-19")).json()
     d = (await client.get(f"/v1/assessments/{j['assessment_id']}", headers=hdr)).json()["ai_draft"]
     by = {o["criterion_source_id"]: o for o in d["observations"]}
-    assert "not a speed" in by["automotive-v1#rigid_translation"]["note"] and "metres" in by["automotive-v1#units"]["note"]
+    assert "not a speed" in by["automotive-v1#rigid_translation"]["note"] and "meters" in by["automotive-v1#units"]["note"]
     assert "interpolated" in by["automotive-v1#tracking_survival"]["note"] and "No finite element output" in by["automotive-v1#simulation_roadmap"]["note"]
     assert "No manufacturer partnership" in by["automotive-v1#provenance"]["note"]
     assert d["input"]["published_test_metadata"]["test_no"] == 10000 and len(d["input"]["source_sha256"]) == 64

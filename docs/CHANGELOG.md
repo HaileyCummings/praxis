@@ -3,17 +3,17 @@
 ## Release candidate
 
 ### Fixed
-- Navigating away from a page while its requests were still running no longer raises errors. Each route has a lifecycle: pending reads are cancelled, late continuations are dropped, and late DOM writes are no-ops.
+- Navigating away from a page while its requests were still running no longer raises errors. Each route has a lifecycle: pending reads are canceled, late continuations are dropped, and late DOM writes are no-ops.
 - The default SQL query now returns rows for a first-time visitor. The catalog names the curated athlete with the most approved sessions, and the Lab selects that athlete and runs the query on first view.
 - `POST /v1/motion/sessions` now compares the event label as well as the rubric, athlete and clip. Same key with a different payload returns 409.
-- The licence link for all-MiniLM-L6-v2 resolves. The server serves that model's `NOTICE.md` only. Weights and tokenizer files stay private.
+- The license link for all-MiniLM-L6-v2 resolves. The server serves that model's `NOTICE.md` only. Weights and tokenizer files stay private.
 - Heading levels no longer skip, controls have accessible names, and touch targets are 44 px or larger on small screens.
 
 ### Added
 - Cold-start loading state with elapsed time, a retry button and a status-bar message.
 - Lab layout: seven sections, a persistent section index, collapsible sections, a back-to-top control and a live count of documented API paths.
 - Regression tests for idempotency (same payload, changed payload, photo and motion), the default SQL query, and the injection-style parameter response.
-- `docs/THIRD_PARTY.md` (licences and attributions) and a section in `docs/SECURITY.md` on which layer rejects injection-style parameters.
+- `docs/THIRD_PARTY.md` (licenses and attributions) and a section in `docs/SECURITY.md` on which layer rejects injection-style parameters.
 - Measured-evidence table in `docs/ONE_PAGER.md`, a new competency-map row and a new status-matrix row.
 
 ### Changed

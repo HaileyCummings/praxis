@@ -26,7 +26,7 @@ async function api(method, path, body, opt = {}) {
   const headers = { "Content-Type": "application/json" };
   if (opt.sandbox && sandbox) headers["X-Demo-Session"] = sandbox.token;
   const t0 = performance.now(), ep = epoch;
-  const abortable = method === "GET" && !opt.keep;   // writes and sandbox creation finish even if you leave; only reads are cancelled
+  const abortable = method === "GET" && !opt.keep;   // writes and sandbox creation finish even if you leave; only reads are canceled
   let r, data;
   try {
     r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: abortable ? routeCtl.signal : undefined });
@@ -99,7 +99,7 @@ function fixOutline() {
     prev = lvl;
   });
 }
-/* On narrow screens CSS shows each table row as a labelled record. This copies the column titles onto the cells it needs them on. */
+/* On narrow screens CSS shows each table row as a labeled record. This copies the column titles onto the cells it needs them on. */
 function stackTables() {
   document.querySelectorAll("#app table:not(.nostack)").forEach((t) => {
     const hr = [...t.rows].find((r) => r.querySelector("th")); if (!hr || t.classList.contains("stack")) return;
@@ -141,7 +141,7 @@ function draftHtml(d, a) {
 function meters(m, spec) {
   return spec.filter(([k]) => typeof m[k] === "number").map(([k, label, max]) => `<div class="meter"><span>${esc(label)}</span><span class="bar" role="img" aria-label="${esc(label)} ${fmt(m[k])}"><i style="width:${Math.max(1, Math.min(100, (m[k] / max) * 100))}%"></i></span><b>${fmt(m[k], 3)}</b></div>`).join("");
 }
-const PHOTO_SPEC = [["sharpest_region", "Sharpest region", 600], ["mean_brightness", "Mean brightness", 255], ["dark_pixel_ratio", "Dark pixels", 1], ["burnt_ratio", "Very dark colour share", 1], ["colour_variety", "Colour variety", 1], ["edge_density", "Edge density", 0.2], ["centre_weight", "Centre weight", 1], ["pale_surface_ratio", "Pale surface", 1], ["garnish_green_ratio", "Green garnish", 0.2]];
+const PHOTO_SPEC = [["sharpest_region", "Sharpest region", 600], ["mean_brightness", "Mean brightness", 255], ["dark_pixel_ratio", "Dark pixels", 1], ["burnt_ratio", "Very dark color share", 1], ["colour_variety", "Color variety", 1], ["edge_density", "Edge density", 0.2], ["centre_weight", "Center weight", 1], ["pale_surface_ratio", "Pale surface", 1], ["garnish_green_ratio", "Green garnish", 0.2]];
 
 async function retrievalCompare(host, rubrics, defaultRubric, defaultQuery) {
   host.innerHTML = `<div class="row"><label>Rubric <select id="rc-r">${rubrics.map((r) => `<option value="${r.id}" ${r.id === defaultRubric ? "selected" : ""}>${esc(r.title)} (${esc(r.domain)} v${r.version})</option>`).join("")}</select></label>
@@ -183,7 +183,7 @@ async function landing(app) {
 <div class="wrap">
 <section class="pfs" aria-label="The four product areas">
 <a class="pf" href="#/learn"><div class="pfvis lrn"><img src="${photo("plated_main").file}" alt="" loading="lazy"><ul class="chips" aria-hidden="true">${obs.map((o) => `<li><span class="fd ${esc(o.finding)}">${esc(String(o.finding).replace("_", " "))}</span> ${esc(titles[o.criterion_source_id] || o.criterion_source_id)}</li>`).join("")}</ul></div>
-<div class="pftx"><div class="kicker">Learn</div><h2>Feedback on a plated dish</h2><p>Add a photo. Praxis measures what the image can show, checks it against criteria it retrieves from PostgreSQL, and writes feedback that cites its evidence. It says so when a photo can't support a judgement.</p><span class="more">See an assessment</span></div></a>
+<div class="pftx"><div class="kicker">Learn</div><h2>Feedback on a plated dish</h2><p>Add a photo. Praxis measures what the image can show, checks it against criteria it retrieves from PostgreSQL, and writes feedback that cites its evidence. It says so when a photo can't support a judgment.</p><span class="more">See an assessment</span></div></a>
 <a class="pf rev" href="#/motion"><div class="pfvis dark">${vid(clips.clips[0], "annotated.mp4", 'aria-hidden="true"')}</div>
 <div class="pftx"><div class="kicker">Motion</div><h2>Observed motion, calculated</h2><p>Watch a swing three ways at once: the original, the pose overlay, and a skeleton rebuilt from saved landmarks. Joint angles are plotted against time, and every point is a timestamped measurement.</p><span class="more">Open the analysis</span></div></a>
 <a class="pf" href="#/field"><div class="pfvis dark">${vid(clips.clips[1], "source.mp4", 'aria-hidden="true"')}<ol class="pipemini" aria-hidden="true"><li>Submit</li><li>Analyse</li><li>Coach review</li></ol></div>
@@ -200,7 +200,7 @@ ${auto && auto.clips.length ? `<a class="pf rev" href="#/automotive"><div class=
 <ol><li><b>Adapter</b>Pose model or feature tracker</li><li><b>Measurements</b>Timestamped, with confidence</li><li><b>Criteria</b>pgvector, scoped to a domain</li><li><b>Draft</b>Cited, or an abstention</li><li><b>Human review</b>Approve, reject, annotate</li></ol></section>
 <section class="band" id="numbers"><h2>Engineering by the numbers</h2>${legend}
 <div class="nums">
-<div><b>${frames.toLocaleString()}</b><span>video frames analysed</span><p>MediaPipe Pose on a local CPU across ${clips.clips.length} licensed clips. Every frame had a detected person. Stored, then replayed ${badge("pre")}.</p></div>
+<div><b>${frames.toLocaleString()}</b><span>video frames analyzed</span><p>MediaPipe Pose on a local CPU across ${clips.clips.length} licensed clips. Every frame had a detected person. Stored, then replayed ${badge("pre")}.</p></div>
 <div><b>${rq ? rq.overall.neural.recall_at_1.toFixed(2) + " vs " + rq.overall.lexical.recall_at_1.toFixed(2) : "n/a"}</b><span>recall@1, neural vs lexical</span><p>Measured over ${rq ? rq.queries : "60"} author-written queries, ranked by pgvector in SQL. A small set written by the same author as the criteria, so it measures this prototype, not a benchmark ${badge("live")}.</p></div>
 <div><b>${tr ? tr.passed : "n/a"}</b><span>tests passing</span><p>Run against PostgreSQL as a non-owner role, including row-level security, concurrency, idempotency and atomic review.</p></div>
 <div><b>${photos.photos.length} photos</b><span>measured with OpenCV</span><p>Classical computer vision on the pixels, plus captions from a small open model that ran offline and is replayed here ${badge("pre")}.</p></div></div>
@@ -217,7 +217,7 @@ async function learn(app) {
   let sel = photos.photos[0].key;
   app.innerHTML = `<div class="room learn"><div class="wrap">
 <div class="room-head"><h1>Feedback on a plated dish</h1>
-<p style="max-width:68ch">Learn looks at a photograph, measures what an image can show, retrieves the matching criteria from PostgreSQL, and writes a cited draft for a human reviewer. It <b>abstains</b> when the photo can't support a judgement.</p></div>
+<p style="max-width:68ch">Learn looks at a photograph, measures what an image can show, retrieves the matching criteria from PostgreSQL, and writes a cited draft for a human reviewer. It <b>abstains</b> when the photo can't support a judgment.</p></div>
 <p class="small asknote"><b>What it will not do.</b> A photograph can't show internal temperature, food safety or whether something is cooked through, so Praxis never infers them. A dark patch could be char, sauce or shadow; the draft says so and leaves the call to a person.</p>
 <div class="row"><b>Choose a photo</b></div><div class="thumbs" id="thumbs" role="group" aria-label="Sample photos">${photos.photos.map((p) => `<button class="thumb plain" data-k="${p.key}" aria-pressed="${p.key === sel}" aria-label="${esc(p.title)}"><img src="${p.file}" alt="" loading="lazy"><span>${esc(p.title)}</span></button>`).join("")}</div>
 <div id="detail" style="margin-top:22px"></div>
@@ -231,7 +231,7 @@ async function learn(app) {
     const titles = d ? Object.fromEntries((d.retrieved || []).map((x) => [x.source_id, x.title])) : {};
     const obs = d && !d.abstain ? d.observations : [];
     const counts = obs.reduce((m, o) => ((m[o.finding] = (m[o.finding] || 0) + 1), m), {});
-    const summary = !d ? "No stored draft." : d.abstain ? "Praxis abstained: the photo can't support a judgement." : `${obs.length} points checked: ${Object.entries(counts).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(", ")}.`;
+    const summary = !d ? "No stored draft." : d.abstain ? "Praxis abstained: the photo can't support a judgment." : `${obs.length} points checked: ${Object.entries(counts).map(([k, v]) => `${v} ${k.replace("_", " ")}`).join(", ")}.`;
     $("detail").innerHTML = `<div class="assess"><figure class="aphoto"><img class="photo" src="${p.file}" alt="${esc(p.description_on_page)}"><figcaption>${credit(p)}</figcaption></figure>
 <div class="abody"><h2>${esc(p.title)}</h2><p class="lead">${esc(summary)}</p>
 ${d && d.abstain ? `<div class="note warn"><b>The system abstained.</b> ${esc(d.abstain_reason)}</div>` : ""}
@@ -239,7 +239,7 @@ ${d && d.abstain ? `<div class="note warn"><b>The system abstained.</b> ${esc(d.
 <p class="small muted">Next steps are fixed wording chosen by the finding ${badge("rule")}; they are not written by a model.</p>
 ${r && r.status !== "draft" ? `<div class="coachnote"><b>Coach's decision: ${esc(r.decision)}.</b> ${esc(r.notes || "")} <span class="small muted">${badge("syn", "Synthetic coach")} The original draft is stored unchanged beside the decision.</span></div>` : ""}
 </div></div>
-<details class="tech"><summary>Measurements behind this assessment ${badge("rule", "OpenCV")}</summary>${d ? meters(d.measurements, PHOTO_SPEC) : ""}<p class="small muted">Classical computer vision on the pixels. Thresholds are uncalibrated and haven't been validated against coach judgements. Creator's description on Pexels: ${esc(p.description_on_page)}</p>${d ? `<h4>Criteria retrieved from PostgreSQL (pgvector)</h4><table><tr><th>Criterion</th><th>Similarity</th></tr>${(d.retrieved || []).map((x) => `<tr><td>${esc(x.title)} <code>${esc(x.source_id)}</code></td><td class="mono">${fmt(x.similarity)}</td></tr>`).join("")}</table>` : ""}</details>
+<details class="tech"><summary>Measurements behind this assessment ${badge("rule", "OpenCV")}</summary>${d ? meters(d.measurements, PHOTO_SPEC) : ""}<p class="small muted">Classical computer vision on the pixels. Thresholds are uncalibrated and haven't been validated against coach judgments. Creator's description on Pexels: ${esc(p.description_on_page)}</p>${d ? `<h4>Criteria retrieved from PostgreSQL (pgvector)</h4><table><tr><th>Criterion</th><th>Similarity</th></tr>${(d.retrieved || []).map((x) => `<tr><td>${esc(x.title)} <code>${esc(x.source_id)}</code></td><td class="mono">${fmt(x.similarity)}</td></tr>`).join("")}</table>` : ""}</details>
 <details class="tech" id="reliability"><summary>Model reliability: what the local models produced, and what the validators stopped ${badge("pre")}</summary><div class="modelbox">${modelHtml(mo, prov)}</div></details>`;
   };
   function modelHtml(mo, prov) {
@@ -379,7 +379,7 @@ ${[0, 0.25, 0.5, 0.75, 1].map((f) => `<text x="${x(f * durMs)}" y="${chartH - 8}
     $("rows").innerHTML = `<tr><th>t (ms)</th><th>value (°)</th><th>confidence</th></tr>` + pts.slice(0, 40).map((p) => `<tr><td>${p.t}</td><td>${p.v}</td><td>${p.c}</td></tr>`).join("");
   }
   function buildPhases() {
-    if (!hasPhases) { const n = c.phase_notes || {}; $("phasebox").innerHTML = `<div class="note warn"><b>Phases withheld.</b> ${esc(n.reason || "The evidence in this clip doesn't support phase boundaries.")} Showing nothing is the intended behaviour: guessing would look more precise than the data allows.</div>`; return; }
+    if (!hasPhases) { const n = c.phase_notes || {}; $("phasebox").innerHTML = `<div class="note warn"><b>Phases withheld.</b> ${esc(n.reason || "The evidence in this clip doesn't support phase boundaries.")} Showing nothing is the intended behavior: guessing would look more precise than the data allows.</div>`; return; }
     const n = c.phase_notes || {};
     $("phasebox").innerHTML = `<div class="phases" role="img" aria-label="Phase timeline">${c.phases.map((p, i) => `<div style="flex:${p.end_ms - p.start_ms};background:${PHASE_COL[i % 6]}" title="${esc(prettyPhase(p.phase))}: ${p.start_ms}–${p.end_ms} ms">${esc(prettyPhase(p.phase))}</div>`).join("")}</div>
 <p class="small">${esc(c.phases[0].method)}. ${esc(n.caution || "")} The top of the backswing at ${n.top_ms} ms was checked by eye against the frames; ball contact can't be located exactly from wrist height alone, so it's shown as a window.</p>`;
@@ -692,7 +692,7 @@ function modelsHtml(lm) {
   const e = lm.evaluation, pct = (x) => `${Math.round(x * 100)}%`, row = (n, o) => `<tr><td>${n}</td><td>${o.n}</td><td>${pct(o.json_parsed)}</td><td>${pct(o.all_checks_passed)}</td><td>${pct(o.invented_numbers)}</td><td>${pct(o.uncited_or_unretrieved_criteria)}</td></tr>`;
   return `<p>Two small open models ran locally on a CPU: <b>${esc(lm.models.vision_language.name)}</b> (captions, ${esc(lm.models.vision_language.license)}) and <b>${esc(lm.models.instruction.name)}</b> (structured feedback, ${esc(lm.models.instruction.license)}). The web service replays their saved outputs; it never runs them. Each text passes four validators in <a href="/source/app/generation_checks.py"><code>app/generation_checks.py</code></a>: valid JSON, cited criteria must have been retrieved, every number must trace to a stored measurement, and no doneness, temperature or safety claims.</p>
 <div class="scroll"><table><tr><th>Prompt</th><th>Inputs</th><th>Valid JSON</th><th>Passed all checks</th><th>Invented numbers</th><th>Bad criterion ids</th></tr>${row("Grounded in retrieved criteria and measurements", e.grounded)}${row("Ungrounded", e.ungrounded)}</table></div>
-<div class="note warn"><b>The honest result.</b> The 0.5-billion-parameter model mostly fails the checks, usually by naming a measurement instead of copying a criterion id. That is why its text is never shown as feedback and the site's feedback comes from the rule-based drafter, with these outputs replayed only as labelled evidence. ${esc(e.note)}</div>
+<div class="note warn"><b>The honest result.</b> The 0.5-billion-parameter model mostly fails the checks, usually by naming a measurement instead of copying a criterion id. That is why its text is never shown as feedback and the site's feedback comes from the rule-based drafter, with these outputs replayed only as labeled evidence. ${esc(e.note)}</div>
 <dl class="kv"><dt>Run date</dt><dd>${esc(lm.run_date)}</dd><dt>Hardware</dt><dd>${esc(lm.hardware)}</dd><dt>Libraries</dt><dd>Python ${esc(lm.python)}, torch ${esc(lm.torch)}, transformers ${esc(lm.transformers)}</dd><dt>Decoding</dt><dd>${esc(lm.decoding)}</dd><dt>Weights SHA-256</dt><dd class="mono small">${esc(lm.models.vision_language.weights_sha256.slice(0, 16))}… · ${esc(lm.models.instruction.weights_sha256.slice(0, 16))}…</dd><dt>Reproduce</dt><dd><code>python -m scripts.run_local_models --db $DATABASE_URL --models ./models</code> (about 2 GB of memory; not for the free web tier)</dd></dl>`;
 }
 function archSvg() {

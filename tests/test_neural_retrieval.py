@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_embeddings_are_unit_length_deterministic_and_semantic():
-    a, b, c = (np.array(neural.embed(t)) for t in ("a blurred photo cannot support a judgement", "the picture is fuzzy so we cannot judge it", "elbow angle through the swing"))
+    a, b, c = (np.array(neural.embed(t)) for t in ("a blurred photo cannot support a judgment", "the picture is fuzzy so we cannot judge it", "elbow angle through the swing"))
     assert a.shape == (384,) and abs(np.linalg.norm(a) - 1) < 1e-4
-    assert np.allclose(a, neural.embed("a blurred photo cannot support a judgement"), atol=1e-6)
+    assert np.allclose(a, neural.embed("a blurred photo cannot support a judgment"), atol=1e-6)
     assert a @ b > a @ c + 0.2                                  # paraphrase is closer than an unrelated sentence
 
 

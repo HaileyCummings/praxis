@@ -61,7 +61,7 @@ async def seed(url: str) -> dict:
                 for i, (sample, decision, note) in enumerate([
                         ("even_golden", "approved", "Draft matches what I see in the measurements."),
                         ("pale", "approved", "Agree: under-seared. Next attempt: hotter pan."),
-                        ("patchy", "approved", "Uneven colour confirmed; check pan contact."),
+                        ("patchy", "approved", "Uneven color confirmed; check pan contact."),
                         ("dark_photo", "rejected", "Photo unusable; resubmit with light.")]):
                     sub = await (await c.execute(
                         "INSERT INTO submissions (org_id, athlete_id, rubric_id, request_key, media_ref) VALUES (%s,%s,%s,%s,%s) RETURNING id",
@@ -132,9 +132,9 @@ async def seed_eval_queries(db: Db) -> None:
 
 
 PHOTO_REVIEWS = {
-    "plated_main": ("approved", "Matches what I see: wide colour range, no large dark region. The limits line is right."),
+    "plated_main": ("approved", "Matches what I see: wide color range, no large dark region. The limits line is right."),
     "sushi_platter": ("approved", "Agree. Busy frame, mostly because of the platter and props."),
-    "pancakes": ("approved", "Fine. Pale plate and syrup shine skew some of the colour numbers."),
+    "pancakes": ("approved", "Fine. Pale plate and syrup shine skew some of the color numbers."),
     "dry_pasta": ("approved", "Nothing here says anything about doneness, and the draft does not claim any. Correct."),
     "dark_toast": ("approved", "The large dark area is worth a look. The model could not know whether it is char, and said so."),
     "leftovers": ("rejected", "This is a table after a meal, not a plated dish. Out of scope for this rubric."),
@@ -155,7 +155,7 @@ DOMAIN_CLIP_REVIEWS = {
 
 async def seed_real_media(db: Db, out: dict) -> None:
     """Idempotent: adds licensed-photo and real-footage assessments to the curated showcase, keyed by request_key, so an existing
-    database gains them on redeploy without duplicating anything. Coach decisions here are synthetic and labelled so."""
+    database gains them on redeploy without duplicating anything. Coach decisions here are synthetic and labeled so."""
     async with db.tx() as c:
         org = await (await c.execute("SELECT id FROM organizations WHERE kind='curated' LIMIT 1")).fetchone()
     if not org:

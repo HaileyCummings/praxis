@@ -8,12 +8,12 @@ Outputs, all derived from the detector's actual landmarks:
   source.mp4       the original clip, re-encoded smaller (H.264) with no overlay
   annotated.mp4    the same frames with detected landmarks and the angle read-out drawn on top
   skeleton.mp4     a reconstruction drawn from landmarks only, on black
-  landmarks.json   every frame's 33 landmarks (x, y normalised; visibility) for in-browser replay
+  landmarks.json   every frame's 33 landmarks (x, y normalized; visibility) for in-browser replay
   angles.json      timestamped 2D joint angles (a metric is dropped when its landmarks are below the visibility floor)
   analysis.json    provenance, coverage, rule-based movement phases and the method notes
 
 Not claimed: 3D, club or ball speed, force, injury risk, identity. Angles are 2D image-plane estimates from one camera.
-Phases are a rule-based heuristic on the wrist path and are labelled as such, never as a coach's judgement.
+Phases are a rule-based heuristic on the wrist path and are labeled as such, never as a coach's judgment.
 """
 from __future__ import annotations
 
@@ -133,7 +133,7 @@ def detect_phases(lms, fps):
     half = int(fps * 0.12)
     t = lambda i: round(i * 1000 / fps)
     end = t(n - 1)
-    method = "rule-based heuristic on mean wrist height; not coach-labelled"
+    method = "rule-based heuristic on mean wrist height; not coach-labeled"
     phases = [{"phase": "address", "start_ms": 0, "end_ms": t(start)},
               {"phase": "backswing", "start_ms": t(start), "end_ms": t(top)},
               {"phase": "downswing", "start_ms": t(top), "end_ms": t(max(top, contact - half))},

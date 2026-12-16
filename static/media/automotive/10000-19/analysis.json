@@ -46,19 +46,19 @@
    "phase": "approach",
    "start_ms": 1969,
    "end_ms": 2135,
-   "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgement"
+   "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgment"
   },
   {
    "phase": "barrier_contact_window",
    "start_ms": 2135,
    "end_ms": 2219,
-   "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgement"
+   "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgment"
   },
   {
    "phase": "post_contact_in_view",
    "start_ms": 2219,
    "end_ms": 5355,
-   "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgement"
+   "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgment"
   }
  ],
  "observations": [

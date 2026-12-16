@@ -48,7 +48,7 @@ def query_for_clip(clip: dict) -> str:
     q = ["elbow knee angle trunk lean image plane camera view occlusion confidence"]
     q.append("movement phases wrist path" if clip["analysis"]["phases"] else "phases withheld insufficient evidence")
     if clip["meta"]["comparison"]:
-        q.append("reference comparison normalised time")
+        q.append("reference comparison normalized time")
     return " ".join(q)
 
 
@@ -86,7 +86,7 @@ def draft_for_clip(clip: dict, retrieved: list[dict], rubric: dict) -> tuple[Dra
             c = a["phase_notes"]
             obs.append(Observation(criterion_source_id="golf-v1#phases", finding="meets",
                                    evidence=[ev("top_of_backswing_ms", c["top_ms"], "ms"), ev("contact_window_center_ms", c["contact_window_center_ms"], "ms")],
-                                   note=f"Five phases located from wrist height; the top of the backswing is at {c['top_ms']} ms and the contact window centres on {c['contact_window_center_ms']} ms. Boundaries are approximate."))
+                                   note=f"Five phases located from wrist height; the top of the backswing is at {c['top_ms']} ms and the contact window centers on {c['contact_window_center_ms']} ms. Boundaries are approximate."))
         else:
             obs.append(Observation(criterion_source_id="golf-v1#phases", finding="unclear", evidence=[ev("first_rise", a["phase_notes"].get("first_rise", 0), "ratio")],
                                    note=("Phases withheld: " + a["phase_notes"].get("reason", "insufficient evidence"))[:500]))

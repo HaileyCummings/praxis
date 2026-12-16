@@ -1,6 +1,6 @@
 """Run the whole suite N times against the TEST_ADMIN_DSN Postgres and write docs/evidence/test_results.json.
 Counts come from pytest's JUnit XML, not from anything typed here. The mutation table is recorded by hand
-(see MUTATIONS) and is labelled that way in the output."""
+(see MUTATIONS) and is labeled that way in the output."""
 import datetime, json, os, subprocess, sys, tempfile, xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
@@ -35,7 +35,7 @@ def main():
            "suites": [{"name": k, "passed": v} for k, v in sorted(suites.items())],
            "stability": f"{RUNS} consecutive full runs: " + ", ".join(f"{p} passed/{f} failed" for p, f, _ in results),
            "mutations": MUTATIONS, "mutations_recorded": "by hand during the build, not by this script",
-           "not_covered": ["MediaPipe accuracy on footage beyond the two sample clips", "Render free-tier behaviour (checked by the live self-check and recorded in docs/DEPLOYMENT_RESULTS.md)", "Browser rendering (checked separately with a headless browser and in the deployed site)"]}
+           "not_covered": ["MediaPipe accuracy on footage beyond the two sample clips", "Render free-tier behavior (checked by the live self-check and recorded in docs/DEPLOYMENT_RESULTS.md)", "Browser rendering (checked separately with a headless browser and in the deployed site)"]}
     out = ROOT / "docs" / "evidence" / "test_results.json"; out.write_text(json.dumps(doc, indent=2))
     print(json.dumps({k: doc[k] for k in ("passed", "failed", "stability")}, indent=2), suites)
     sys.exit(1 if failed else 0)

@@ -71,7 +71,7 @@
   "mutations_recorded": "by hand during the build, not by this script",
   "not_covered": [
     "MediaPipe accuracy on footage beyond the two sample clips",
-    "Render free-tier behaviour (checked by the live self-check and recorded in docs/DEPLOYMENT_RESULTS.md)",
+    "Render free-tier behavior (checked by the live self-check and recorded in docs/DEPLOYMENT_RESULTS.md)",
     "Browser rendering (checked separately with a headless browser and in the deployed site)"
   ]
 }

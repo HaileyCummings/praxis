@@ -1,6 +1,6 @@
 """Build the motion-demo summary the web app serves, from the real extracted angles. Run after scripts.analyze_golf_footage.
 
-Writes static/media/golf/index.json (clips, provenance, license facts) and, per analysed clip, comparison.json.
+Writes static/media/golf/index.json (clips, provenance, license facts) and, per analyzed clip, comparison.json.
 The reference is HYPOTHETICAL by design: "hold the address trunk angle through the swing". It is not elite data, not a coaching
 standard, and no coach approved it; the approval field says so. A coach-approved reference would replace it."""
 import json

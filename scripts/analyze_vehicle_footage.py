@@ -9,7 +9,7 @@ Method (all of it is classical computer vision; there is no human pose model any
      with pyramidal Lucas-Kanade and a RANSAC similarity fit estimates apparent camera motion per frame.
   2. Vehicle region: a background-difference mask against frame 0 (empty scene), intersected with an analyst-chosen
      horizontal band, selects where corners may be placed. The band is recorded in analysis.json.
-  3. Corners are detected once, at the initialisation frame, then followed forward with Lucas-Kanade. A point is dropped
+  3. Corners are detected once, at the initialization frame, then followed forward with Lucas-Kanade. A point is dropped
      the moment its forward-backward error exceeds the threshold or it leaves the frame. Dropped points are never
      re-detected or interpolated, and every drop is logged with its reason.
   4. Per frame, a RANSAC similarity fit to the surviving points gives a dominant rigid motion. A point whose residual
@@ -193,7 +193,7 @@ def rigid_fit(P0, Pt):
     return M, inl, ok
 
 
-def analyse(gray, init, p0, X, cam, fps):
+def analyze(gray, init, p0, X, cam, fps):
     T, n = len(X), len(p0)
     R, camflag = to_ref(X, cam)
     P0 = R[init]
@@ -229,7 +229,7 @@ def label_phases(init, T, first_dev, stop, fps):
         if end_c < T - 1:
             ph.append(("post_contact_in_view", ms(end_c), ms(T - 1)))
     return [{"phase": p, "start_ms": a, "end_ms": b,
-             "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgement"} for p, a, b in ph]
+             "method": "rule-based on mask edge and rigid-fit translation; not an engineer's judgment"} for p, a, b in ph]
 
 
 def render(src, out_dir, fps, w, h, init, X, R, dev, res, lost, edges, cam_alive_min):
@@ -287,9 +287,9 @@ def main(test_id, camera_id, src, out_dir):
     cam, cam_alive, cam_n0 = camera_motion(gray)
     enter, init, lead, area = pick_init(gray)
     if init is None:
-        raise SystemExit("no frame met the initialisation rule; nothing was tracked")
+        raise SystemExit("no frame met the initialization rule; nothing was tracked")
     p0, X, fbv, lost = track_vehicle(gray, init, cam)
-    R, camflag, res, tx, ty, inl_ratio, dev = analyse(gray, init, p0, X, cam, fps)
+    R, camflag, res, tx, ty, inl_ratio, dev = analyze(gray, init, p0, X, cam, fps)
     n = len(p0)
     act = ~np.isnan(X[:, :, 0])
     n_act = act.sum(axis=1)
@@ -365,7 +365,7 @@ def main(test_id, camera_id, src, out_dir):
               "points": [{"id": i, "x": col(X[:, i, 0] / WORK_W), "y": col(X[:, i, 1] / (gray[0].shape[0])),
                           "deviating": [bool(dev[t, i]) for t in range(T)],
                           "lost": lost.get(i)} for i in range(n)],
-              "edges": edges.tolist(), "coordinates": "normalised to frame width (x) and height (y); not camera-compensated"}
+              "edges": edges.tolist(), "coordinates": "normalized to frame width (x) and height (y); not camera-compensated"}
     (out / "tracks.json").write_text(json.dumps(tracks, separators=(",", ":")))
     (out / "series.json").write_text(json.dumps(series, separators=(",", ":")))
     reasons = {}

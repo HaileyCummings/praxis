@@ -8,7 +8,7 @@ IDS = {"culinary-v2#dark_regions", "culinary-v2#limits"}
 
 
 def good(**kw):
-    d = {"summary": "About 38% of the coloured area is very dark.", "points": [{"criterion": "culinary-v2#dark_regions", "text": "Dark share is 0.381 of the coloured area; a reviewer should look."}],
+    d = {"summary": "About 38% of the colored area is very dark.", "points": [{"criterion": "culinary-v2#dark_regions", "text": "Dark share is 0.381 of the colored area; a reviewer should look."}],
          "questions_for_coach": ["Is the dark area char or shadow?"]}
     d.update(kw)
     return d

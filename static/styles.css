@@ -1,5 +1,5 @@
 /* Praxis design system.
-   Two colours carry meaning: teal is what the software measured, red pen is what a coach decided.
+   Two colors carry meaning: teal is what the software measured, red pen is what a coach decided.
    Type: Archivo variable (bundled, OFL). Width and weight do the work: wide and heavy for names,
    normal width for reading. No third-party requests. */
 @font-face{font-family:"Archivo";src:url(/static/fonts/Archivo-latin-variable.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
@@ -291,7 +291,7 @@ details.tech[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12p
 .tc{margin:0;padding:10px 0;border-top:1px solid var(--line)}.tc svg{width:100%;height:auto;display:block;margin:6px 0;max-height:80px}
 .tc .up{color:var(--ok)}.tc .dn{color:var(--bad)}
 @media(max-width:820px){.cgrid{grid-template-columns:1fr}.cgrid .inbox{position:static}}
-/* Tables as records on narrow screens: each row becomes a block with labelled values */
+/* Tables as records on narrow screens: each row becomes a block with labeled values */
 @media(max-width:640px){
   table.stack,table.stack tbody{display:block}
   table.stack thead,table.stack tr:first-child:has(th){position:absolute;left:-9999px;top:auto}

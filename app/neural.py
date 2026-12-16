@@ -5,7 +5,7 @@ The model is loaded on first use and kept. If onnxruntime or the model file is m
 to the lexical embedding; nothing here ever calls a network service.
 
 Pipeline (the sentence-transformers recipe for this model): WordPiece tokenisation truncated to 256 tokens, the ONNX encoder,
-attention-masked mean pooling of the last hidden state, then L2 normalisation to a 384-dimension unit vector."""
+attention-masked mean pooling of the last hidden state, then L2 normalization to a 384-dimension unit vector."""
 import hashlib
 import threading
 from pathlib import Path
@@ -49,7 +49,7 @@ def _load():
 
 
 def embed_many(texts: list[str]) -> np.ndarray:
-    """(n, 384) float32, rows L2-normalised. Raises ValueError for empty input text."""
+    """(n, 384) float32, rows L2-normalized. Raises ValueError for empty input text."""
     if any(not t or not t.strip() for t in texts):
         raise ValueError("text has no embeddable content")
     sess, tok = _load()

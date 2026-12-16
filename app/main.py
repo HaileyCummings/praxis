@@ -227,7 +227,7 @@ async def curated(request: Request):
 @app.get("/api/public/showcase", tags=["public"], dependencies=[Depends(public_limit)])
 async def showcase(request: Request):
     """The curated records built from licensed photographs and clips: the stored machine draft, the synthetic coach decision, and the
-    athletes, so the site can show real-media assessments without a sandbox. Coach decisions here are synthetic and labelled so."""
+    athletes, so the site can show real-media assessments without a sandbox. Coach decisions here are synthetic and labeled so."""
     async with request.app.state.db.tx(readonly=True) as c:
         org = (await (await c.execute("SELECT curated_org_id() AS id")).fetchone())["id"]
         await c.execute("SELECT set_config('app.org_id', %s, true)", (str(org),))
@@ -468,7 +468,7 @@ async def domain_criteria(domain: Literal["golf", "gymnastics", "automotive", "c
 
 @app.get("/api/public/motion/{domain}/clips", tags=["public"], dependencies=[Depends(public_limit)])
 async def motion_domain_clips(domain: Literal["golf", "gymnastics", "automotive"]):
-    """The licensed clips of one motion domain with licence facts, provenance and offline-processing results."""
+    """The licensed clips of one motion domain with license facts, provenance and offline-processing results."""
     folder = ROOT / "static" / "media" / domain
     f = folder / "index.json"
     if not f.exists():
@@ -576,7 +576,7 @@ async def search(s: SearchIn, p: Principal = Depends(require("coach", "submitter
 
 @app.post("/v1/knowledge", status_code=201, tags=["v1"])
 async def ingest(k: KnowledgeIn, p: Principal = Depends(require("coach")), db: Db = Depends(dbc)):
-    """Embedding ingestion with provenance (source id, title, licence, model, timestamp). Sandboxes may not ingest."""
+    """Embedding ingestion with provenance (source id, title, license, model, timestamp). Sandboxes may not ingest."""
     if p.sandbox:
         raise HTTPException(403, "Ingestion is disabled in public sandboxes")
     try:
@@ -613,7 +613,7 @@ async def source(path: str):
     inside = ROOT in p.parents
     top_ok = p.parent == ROOT and p.name in SOURCE_TOP
     dir_ok = inside and p.relative_to(ROOT).parts[0] in SOURCE_DIRS and p.suffix in SOURCE_EXT and "evidence_private" not in p.parts
-    notice_ok = inside and p.relative_to(ROOT).parts[0] == "models" and p.name == "NOTICE.md"   # model licence notices only, never weights or tokenizers
+    notice_ok = inside and p.relative_to(ROOT).parts[0] == "models" and p.name == "NOTICE.md"   # model license notices only, never weights or tokenizers
     if not (p.is_file() and (top_ok or dir_ok or notice_ok)) or p.name.startswith(".env"):
         raise HTTPException(404, "Not found")
     return FileResponse(p, media_type="text/plain; charset=utf-8", headers={"X-Content-Type-Options": "nosniff"})

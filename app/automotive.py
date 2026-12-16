@@ -3,7 +3,7 @@ timestamped evidence events and a cited draft. Nothing here runs computer vision
 (scripts/analyze_vehicle_footage.py) and this module reads the stored files.
 
 The draft never states a force, speed, crashworthiness, injury or structural-safety conclusion, and never converts pixels to
-metres: there is no calibration. Findings are 'unclear' unless a statement can be checked from the stored numbers alone."""
+meters: there is no calibration. Findings are 'unclear' unless a statement can be checked from the stored numbers alone."""
 import json
 from functools import lru_cache
 from pathlib import Path
@@ -115,7 +115,7 @@ def draft_for_clip(clip: dict, retrieved: list[dict], rubric: dict) -> tuple[Dra
         tx = [v for v in s["rigid_translation_x_px"] if v is not None]
         obs.append(Observation(criterion_source_id="automotive-v1#rigid_translation", finding="unclear",
                                evidence=[ev("translation_x_min_px", min(tx)), ev("translation_x_last_px", tx[-1]), ev("turning_point_ms", stop["timestamp_ms"], "ms")],
-                               note=(stop["detail"] + " Pixels from one view, not a speed or a distance in metres.")[:500]))
+                               note=(stop["detail"] + " Pixels from one view, not a speed or a distance in meters.")[:500]))
     peak = kinds.get("points_departing_rigid_fit_peak")
     if "automotive-v1#rigid_fit_departure" in have and peak:
         obs.append(Observation(criterion_source_id="automotive-v1#rigid_fit_departure", finding="unclear",
@@ -123,11 +123,11 @@ def draft_for_clip(clip: dict, retrieved: list[dict], rubric: dict) -> tuple[Dra
                                note=peak["detail"][:500]))
     if "automotive-v1#units" in have:
         obs.append(Observation(criterion_source_id="automotive-v1#units", finding="unclear", evidence=[ev("source_width_px", a["video"]["width"]), ev("fps", a["video"]["fps"], "frames per second")],
-                               note="Every value is image-plane pixels at the source width. No calibration target or camera model exists, so nothing is converted to metres."))
+                               note="Every value is image-plane pixels at the source width. No calibration target or camera model exists, so nothing is converted to meters."))
     if "automotive-v1#provenance" in have:
         m = clip["meta"]["published_test_metadata"]
         obs.append(Observation(criterion_source_id="automotive-v1#provenance", finding="meets", evidence=[ev("nhtsa_test_no", m["test_no"], "id"), ev("frames", a["video"]["frames"], "count")],
-                               note=f"NHTSA test {m['test_no']}, {m['date']}, {m['configuration'].lower()}, {m['vehicle']}. Licence checked on {clip['license']['checked_on']}. No manufacturer partnership or endorsement is implied."[:500]))
+                               note=f"NHTSA test {m['test_no']}, {m['date']}, {m['configuration'].lower()}, {m['vehicle']}. License checked on {clip['license']['checked_on']}. No manufacturer partnership or endorsement is implied."[:500]))
     if "automotive-v1#simulation_roadmap" in have:
         obs.append(Observation(criterion_source_id="automotive-v1#simulation_roadmap", finding="unclear", evidence=[ev("simulation_results_imported", 0, "count")],
                                note="No finite element output has been imported. Comparison with validated simulation results is planned and is not implemented."))

@@ -1,4 +1,4 @@
-"""API behaviour against real PostgreSQL."""
+"""API behavior against real PostgreSQL."""
 import asyncio
 import uuid
 import psycopg
@@ -376,7 +376,7 @@ async def test_knowledge_search_is_scoped_to_rubric(client):
     r = await client.post("/v1/knowledge/search", headers=hdr, json={"rubric_id": info["rubric_ids"]["golf"], "query": "elbow angle"})
     ids = [x["source_id"] for x in r.json()]
     assert ids and all(i.startswith("golf-v1#") for i in ids) and ids[0] == "golf-v1#elbow"
-    r = await client.post("/v1/knowledge/search", headers=COACH, json={"rubric_id": 1, "query": "pale grey under-seared surface"})
+    r = await client.post("/v1/knowledge/search", headers=COACH, json={"rubric_id": 1, "query": "pale gray under-seared surface"})
     assert r.json()[0]["source_id"] == "culinary-v1#browning"
 
 

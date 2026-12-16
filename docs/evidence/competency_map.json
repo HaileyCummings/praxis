@@ -422,7 +422,7 @@
    "code": [
     {
      "path": "app/motion_sessions.py",
-     "label": "MotionDomain registry and generalised import"
+     "label": "MotionDomain registry and generalized import"
     },
     {
      "path": "app/officiate.py",

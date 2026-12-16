@@ -34,7 +34,7 @@ def observe_image(data: bytes) -> dict[str, float]:
     gray = cv2.cvtColor(arr, cv2.COLOR_BGR2GRAY)
     hsv = cv2.cvtColor(arr, cv2.COLOR_BGR2HSV)
     h, s, v = hsv[..., 0].astype(int), hsv[..., 1].astype(int), hsv[..., 2].astype(int)
-    # "subject" = pixels that are neither near-white plate nor near-grey table (some colour, not black)
+    # "subject" = pixels that are neither near-white plate nor near-gray table (some color, not black)
     subject = (s > 30) & (v > 25)
     # golden-brown = warm hue AND well saturated AND not dark. Pale food shares the hue but not the saturation.
     brown = subject & (h >= 5) & (h <= 28) & (s >= 90) & (v >= 60)
@@ -98,7 +98,7 @@ def validate_references(draft: Draft, allowed: set[str]) -> Draft:
 
 
 def query_for(m: dict[str, float]) -> str:
-    return "browning crust colour evenness focus exposure plating"
+    return "browning crust color evenness focus exposure plating"
 
 
 def draft_assessment(m: dict[str, float], retrieved: list[dict], rubric: dict) -> Draft:
@@ -110,7 +110,7 @@ def draft_assessment(m: dict[str, float], retrieved: list[dict], rubric: dict) -
     if m["sharpness"] < 30:
         return Draft(observations=[], abstain=True, abstain_reason=f"insufficient evidence: image too blurred to judge texture (sharpness {m['sharpness']:.1f})", **base)
     if m["subject_fraction"] < 0.03:
-        return Draft(observations=[], abstain=True, abstain_reason="insufficient evidence: no food-coloured subject found", **base)
+        return Draft(observations=[], abstain=True, abstain_reason="insufficient evidence: no food-colored subject found", **base)
     obs: list[Observation] = []
     have = set(ids)
     if "culinary-v1#browning" in have:
@@ -118,15 +118,15 @@ def draft_assessment(m: dict[str, float], retrieved: list[dict], rubric: dict) -
         if burnt > 0.5:
             f, note = "above", "Large dark area; possible over-browning."
         elif b < 0.35:
-            f, note = "below", "Little golden-brown colour; possible under-searing."
+            f, note = "below", "Little golden-brown color; possible under-searing."
         else:
-            f, note = "meets", "Golden-brown colour covers most of the subject."
+            f, note = "meets", "Golden-brown color covers most of the subject."
         obs.append(Observation(criterion_source_id="culinary-v1#browning", finding=f, evidence=ev("browning_ratio", "burnt_ratio"), note=note))
     if "culinary-v1#evenness" in have:
         sp = m["evenness_spread"]
         f = "meets" if sp < 0.05 else "below"
         obs.append(Observation(criterion_source_id="culinary-v1#evenness", finding=f, evidence=ev("evenness_spread"),
-                               note="Colour is consistent across the 3x3 grid." if f == "meets" else "Colour varies noticeably between regions."))
+                               note="Color is consistent across the 3x3 grid." if f == "meets" else "Color varies noticeably between regions."))
     if "culinary-v1#seasoning" in have:
         obs.append(Observation(criterion_source_id="culinary-v1#seasoning", finding="unclear", evidence=ev("sharpness"),
                                note="Seasoning cannot be judged from an image; reviewer input required."))
@@ -140,8 +140,8 @@ OBSERVER_V2 = {"name": "praxis-cv-observer", "version": "2", "kind": "classical-
 
 
 def observe_photo(data: bytes) -> dict[str, float]:
-    """Image statistics for real plated-food photographs. Everything here is a pixel measurement, not a judgement.
-    It adds to observe_image(): colour variety, garnish-coloured area, dark area, edge density and composition.
+    """Image statistics for real plated-food photographs. Everything here is a pixel measurement, not a judgment.
+    It adds to observe_image(): color variety, garnish-colored area, dark area, edge density and composition.
     A dark region can be char, sauce, shadow or dark tableware; the statistics cannot tell them apart."""
     m = observe_image(data)
     arr = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
@@ -149,25 +149,25 @@ def observe_photo(data: bytes) -> dict[str, float]:
     gray = cv2.cvtColor(arr, cv2.COLOR_BGR2GRAY)
     hsv = cv2.cvtColor(arr, cv2.COLOR_BGR2HSV)
     h, s, v = hsv[..., 0].astype(int), hsv[..., 1].astype(int), hsv[..., 2].astype(int)
-    coloured = (s > 60) & (v > 50)
-    hist = np.bincount((h[coloured] // 10).clip(0, 17), minlength=18).astype(float)
+    colored = (s > 60) & (v > 50)
+    hist = np.bincount((h[colored] // 10).clip(0, 17), minlength=18).astype(float)
     p = hist / hist.sum() if hist.sum() else hist
     entropy = float(-(p[p > 0] * np.log2(p[p > 0])).sum() / np.log2(18))
-    green = coloured & (h >= 35) & (h <= 85)
+    green = colored & (h >= 35) & (h <= 85)
     pale = (s < 40) & (v > 200)
     dark = v < 60
     edges = cv2.Canny(gray, 80, 160)
     H, W = gray.shape
     tiles = [float(cv2.Laplacian(gray[gy * H // 3:(gy + 1) * H // 3, gx * W // 3:(gx + 1) * W // 3], cv2.CV_64F).var()) for gy in range(3) for gx in range(3)]
-    ys, xs = np.nonzero(coloured)
-    third = coloured[H // 3: 2 * H // 3, W // 3: 2 * W // 3]
+    ys, xs = np.nonzero(colored)
+    third = colored[H // 3: 2 * H // 3, W // 3: 2 * W // 3]
     m.update({
         "colour_variety": entropy,
         "garnish_green_ratio": float(green.mean()),
         "pale_surface_ratio": float(pale.mean()),
         "dark_pixel_ratio": float(dark.mean()),
         "edge_density": float((edges > 0).mean()),
-        "centre_weight": float(third.sum()) / max(int(coloured.sum()), 1),
+        "centre_weight": float(third.sum()) / max(int(colored.sum()), 1),
         "sharpest_region": max(tiles),
     })
     return m
@@ -186,11 +186,11 @@ def query_for_photo(m: dict[str, float]) -> str:
     if m["burnt_ratio"] > 0.3:
         q.append("large dark regions char browning sauce shadow")
     if m["colour_variety"] < 0.3:
-        q.append("narrow colour range monochrome")
+        q.append("narrow color range monochrome")
     if m["edge_density"] > 0.14:
         q.append("busy crowded textured plate table clutter")
     if m["centre_weight"] < 0.1:
-        q.append("subject off centre framing")
+        q.append("subject off center framing")
     return " ".join(q)
 
 
@@ -206,15 +206,15 @@ def draft_photo_assessment(m: dict[str, float], retrieved: list[dict], rubric: d
     if m["sharpest_region"] < 40:
         return Draft(observations=[], abstain=True, abstain_reason=f"insufficient evidence: no region of the photo is sharp enough to judge texture (sharpest region {m['sharpest_region']:.1f})", **base)
     if m["subject_fraction"] < 0.03:
-        return Draft(observations=[], abstain=True, abstain_reason="insufficient evidence: no food-coloured subject found", **base)
+        return Draft(observations=[], abstain=True, abstain_reason="insufficient evidence: no food-colored subject found", **base)
     obs: list[Observation] = []
     if "culinary-v2#dark_regions" in have:
         d = m["burnt_ratio"]
         if d > 0.3:
-            f, note = "above", (f"A large part of the coloured area ({d:.0%}) is very dark. That can be char, dark sauce, shadow or dark tableware; "
+            f, note = "above", (f"A large part of the colored area ({d:.0%}) is very dark. That can be char, dark sauce, shadow or dark tableware; "
                                "this measurement cannot tell which, so a reviewer should look.")
         else:
-            f, note = "meets", f"Dark regions are a small part of the coloured area ({d:.0%})."
+            f, note = "meets", f"Dark regions are a small part of the colored area ({d:.0%})."
         obs.append(Observation(criterion_source_id="culinary-v2#dark_regions", finding=f, evidence=ev("burnt_ratio", "dark_pixel_ratio"), note=note))
     if "culinary-v2#colour_range" in have:
         c = m["colour_variety"]
@@ -231,7 +231,7 @@ def draft_photo_assessment(m: dict[str, float], retrieved: list[dict], rubric: d
         cw = m["centre_weight"]
         f = "below" if cw < 0.1 else "meets"
         obs.append(Observation(criterion_source_id="culinary-v2#composition", finding=f, evidence=ev("centre_weight", "pale_surface_ratio"),
-                               note="Little of the coloured area is in the middle third of the frame." if f == "below" else "A fair share of the coloured area is in the middle third."))
+                               note="Little of the colored area is in the middle third of the frame." if f == "below" else "A fair share of the colored area is in the middle third."))
     if "culinary-v2#focus" in have:
         obs.append(Observation(criterion_source_id="culinary-v2#focus", finding="meets", evidence=ev("sharpest_region"),
                                note="At least one region is sharp enough to read texture."))

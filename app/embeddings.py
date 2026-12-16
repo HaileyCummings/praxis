@@ -1,4 +1,4 @@
-"""Local, deterministic text embeddings: signed feature hashing of word uni/bigrams, L2-normalised.
+"""Local, deterministic text embeddings: signed feature hashing of word uni/bigrams, L2-normalized.
 
 This is a lexical embedding, not a neural one. It needs no network, no API key and costs $0, which
 the zero-cost rule requires. It is honest about what it is via EMBEDDING_MODEL, which is stored on

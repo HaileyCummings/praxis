@@ -48,7 +48,7 @@ def frame_ts_ms(index: int, fps: float) -> int:
     return int(round(index * 1000.0 / fps))
 
 
-Landmarks = list  # sequence of (x, y, visibility) with x,y normalised to [0,1]
+Landmarks = list  # sequence of (x, y, visibility) with x,y normalized to [0,1]
 
 
 def angle_records(lm: Landmarks, ts_ms: int, w: int, h: int, min_vis: float = MIN_VISIBILITY) -> tuple[list[dict], list[str]]:
@@ -212,7 +212,7 @@ def compare_to_reference(series: list[tuple[int, float]], reference: list[tuple[
     worst = int(np.argmax(np.abs(d)))
     return {"samples": 101, "mean_abs_diff_deg": round(float(np.mean(np.abs(d))), 2), "max_abs_diff_deg": round(float(np.abs(d[worst])), 2),
             "max_diff_at_normalised_time": round(worst / 100, 2), "reference_approved_by": reference_approved_by,
-            "notice": "Angle differences over normalised time only; no speed, force or injury claims."}
+            "notice": "Angle differences over normalized time only; no speed, force or injury claims."}
 
 
 async def persist_metrics(conn, org_id: int, assessment_id: int, records: list[dict]) -> int:

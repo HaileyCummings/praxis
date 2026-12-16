@@ -10,7 +10,7 @@ Praxis is a small multi-tenant service: submissions come in, a pipeline retrieve
 | 4 | Tenant isolation depended on RLS alone for shared tables | When the host forbids a second role, the app runs as owner and RLS does not bind it | Explicit `org_id` filters back up the policies; tests run in both role modes | Suite run as `praxis_app` and as owner |
 | 5 | A suspected `claim_job` race did not exist | My arithmetic, not the SQL | `scripts/claim_race_experiment.py`: 30 trials, 0 races. The comment was corrected | The experiment is committed |
 | 6 | First index benchmark proved nothing | The predicate matched 0 rows | Generator rebuilt; the script refuses to report under 100 matches | `scripts/benchmark.py` |
-| 7 | Scripted motion angles disagreed with recovered angles | The generator, not the pipeline, was wrong (anisotropic normalised offsets) | Generator works in pixel geometry | Recovered angles match scripted truth within 0.005 degrees |
+| 7 | Scripted motion angles disagreed with recovered angles | The generator, not the pipeline, was wrong (anisotropic normalized offsets) | Generator works in pixel geometry | Recovered angles match scripted truth within 0.005 degrees |
 | 8 | Swing phases picked the finish pose as the top of the backswing | A global maximum of wrist height ignored order | Rule rewritten: first rise, top, then lowest hands as a contact window; checked frame by frame at 1.24, 2.72, 3.60, 3.92 and 4.20 s | Phase notes are stored with the clip |
 | 9 | A behind-view clip still got confident-looking phases | The evidence floor was too low | The first rise must exceed 15% of frame height; otherwise phases are withheld | The behind-view clip withholds phases |
 | 10 | Two photos with soft backgrounds were rejected as "out of focus" | Whole-image Laplacian variance penalises bokeh | `sharpest_region`: the maximum over a 3x3 grid of tiles | `tests/test_photo_assessment.py` |
@@ -18,7 +18,7 @@ Praxis is a small multi-tenant service: submissions come in, a pipeline retrieve
 | 12 | A test hard-coded rubric id 2 and broke when a rubric was added | Brittle fixture | Look the id up by domain and version | `test_neural_retrieval.py` and others use `info["rubric_ids"]` |
 | 13 | Tokenizer upgrade broke embeddings | `tokenizers` 1.0 removed `enable_truncation`, and the shipped file pads to 128 | Pinned `tokenizers==0.22.2`; fidelity check against the full-precision model | `neural_fidelity.json` |
 | 14 | One motion session wrote about 2,700 rows, so 25 per sandbox could fill a 1 GB free database | Per-submission cap did not account for write amplification | Sandboxes limited to 6 motion sessions | `test_sandbox_motion_sessions_are_capped` |
-| 15 | The small instruction model failed most output checks | It named measurements instead of copying criterion ids, and invented numbers | Validators reject its text; it is replayed as labelled evidence only | `tests/test_generation_checks.py`, `local_models_eval.json` |
+| 15 | The small instruction model failed most output checks | It named measurements instead of copying criterion ids, and invented numbers | Validators reject its text; it is replayed as labeled evidence only | `tests/test_generation_checks.py`, `local_models_eval.json` |
 
 ## Detail on three of them
 
@@ -44,7 +44,7 @@ Recorded by hand in `docs/evidence/test_results.json`. One is worth reading: rem
 
 - Replace the author-written retrieval set with queries written by someone else.
 - Have a golf coach label phases on the two clips and measure the rule against them.
-- Calibrate the photo thresholds against coach judgements.
+- Calibrate the photo thresholds against coach judgments.
 
 ## Domain expansion: gymnastics and vehicle tests
 

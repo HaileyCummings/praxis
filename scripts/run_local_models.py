@@ -64,7 +64,7 @@ def prompt_grounded(x):
 
 def prompt_ungrounded(x):
     what = "a photograph of a plated dish" if x["kind"] == "photo" else "a video of a golf swing"
-    return f"A system analysed {what}. Write feedback for the coach as this JSON object:\n{SCHEMA}"
+    return f"A system analyzed {what}. Write feedback for the coach as this JSON object:\n{SCHEMA}"
 
 
 def main():

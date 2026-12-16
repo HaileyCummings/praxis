@@ -8,7 +8,7 @@ from app.embeddings import DIM, embed
 def test_embedding_is_deterministic_unit_norm_and_semantic():
     a, b, c = embed("golden brown crust"), embed("golden brown crust"), embed("elbow angle at impact")
     assert a == b and len(a) == DIM and abs(np.linalg.norm(a) - 1) < 1e-6
-    near = embed("brown golden sear crust colour")
+    near = embed("brown golden sear crust color")
     assert np.dot(a, near) > np.dot(a, c) + 0.2
 
 
