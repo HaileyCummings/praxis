@@ -47,3 +47,29 @@ def make(name: str) -> bytes:
     }[name]()
     ok, buf = cv2.imencode(".png", img)
     return buf.tobytes()
+
+
+# ---- real, licensed photographs (Pexels License; see static/media/food/register.json and docs/MEDIA_REGISTER.csv)
+import json
+from pathlib import Path
+
+_FOOD = Path(__file__).resolve().parent.parent / "static" / "media" / "food"
+
+
+def _register() -> dict:
+    p = _FOOD / "register.json"
+    return json.loads(p.read_text()) if p.exists() else {"photos": []}
+
+
+PHOTO_KEYS = ("plated_main", "sushi_platter", "pancakes", "dry_pasta", "dark_toast", "leftovers")
+
+
+def photo_file(key: str) -> Path:
+    for ph in _register()["photos"]:
+        if ph["key"] == key:
+            return _FOOD / f"{ph['id']}.jpg"
+    raise KeyError(key)
+
+
+def photo_bytes(key: str) -> bytes:
+    return photo_file(key).read_bytes()

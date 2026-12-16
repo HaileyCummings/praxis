@@ -8,7 +8,7 @@ QUERIES = {
         "explains": "Per-session mean of each metric for one athlete, with the change from the previous session computed by lag() over a partition. Only coach-approved assessments count.",
         "params": ["athlete_id"],
         "sql": """WITH sessions AS (
-  SELECT s.id AS submission_id, s.recorded_at, m.metric, m.phase,
+  SELECT s.id AS submission_id, s.recorded_at, m.metric, m.phase, min(m.source) AS source,
          avg(m.value) AS mean_value, min(m.confidence) AS min_confidence
   FROM submissions s
   JOIN assessments a ON a.org_id = s.org_id AND a.submission_id = s.id
@@ -16,7 +16,7 @@ QUERIES = {
   WHERE s.athlete_id = %(athlete_id)s AND a.status = 'approved'
   GROUP BY s.id, s.recorded_at, m.metric, m.phase
 )
-SELECT submission_id, recorded_at::date AS day, metric, phase, round(mean_value::numeric, 1) AS mean_value,
+SELECT submission_id, recorded_at::date AS day, metric, phase, source, round(mean_value::numeric, 1) AS mean_value,
        round((mean_value - lag(mean_value) OVER w)::numeric, 1) AS change_from_previous,
        round(min_confidence::numeric, 2) AS min_confidence
 FROM sessions
@@ -49,6 +49,39 @@ FROM knowledge
 WHERE rubric_id = %(rubric_id)s
 ORDER BY embedding <=> %(qvec)s::vector
 LIMIT 5""",
+    },
+    "vector_retrieval_neural": {
+        "title": "pgvector retrieval with neural embeddings (live)",
+        "explains": "The same nearest-criteria query on the 384-dimension MiniLM vectors. The query text is embedded on the server by the local ONNX model (a live neural inference, a few milliseconds), then bound as a parameter. Compare the ranking with the lexical query above.",
+        "params": ["rubric_id", "query"],
+        "embedder": "neural",
+        "sql": """SELECT source_id, source_title, round((1 - (embedding_neural <=> %(qvec)s::vector))::numeric, 3) AS similarity, left(content, 110) AS excerpt
+FROM knowledge
+WHERE rubric_id = %(rubric_id)s AND embedding_neural IS NOT NULL
+ORDER BY embedding_neural <=> %(qvec)s::vector
+LIMIT 5""",
+    },
+    "retrieval_quality": {
+        "title": "Retrieval quality, measured in SQL: lexical vs neural",
+        "explains": "60 author-written queries (keyword, paraphrase, indirect). For each, every criterion in the expected criterion's rubric is ranked by cosine distance under each embedding with rank() over a window, and the rank of the expected criterion becomes recall@1, recall@3 and mean reciprocal rank. Small set, same author as the criteria: treat it as a measurement of this prototype, not a benchmark.",
+        "params": [],
+        "sql": """WITH cand AS (
+  SELECT q.id AS qid, q.kind, k.source_id = q.expected_source_id AS is_target,
+         rank() OVER (PARTITION BY q.id ORDER BY k.embedding        <=> q.embedding)        AS r_lexical,
+         rank() OVER (PARTITION BY q.id ORDER BY k.embedding_neural <=> q.embedding_neural) AS r_neural,
+         count(*)  OVER (PARTITION BY q.id)                                                 AS candidates
+  FROM eval_queries q
+  JOIN knowledge e ON e.source_id = q.expected_source_id AND e.org_id IS NULL
+  JOIN knowledge k ON k.rubric_id = e.rubric_id          AND k.org_id IS NULL
+)
+SELECT coalesce(kind, 'all queries') AS kind, count(*) AS queries,
+       round(avg((r_lexical = 1)::int)::numeric, 3) AS lexical_recall_at_1, round(avg((r_neural = 1)::int)::numeric, 3) AS neural_recall_at_1,
+       round(avg((r_lexical <= 3)::int)::numeric, 3) AS lexical_recall_at_3, round(avg((r_neural <= 3)::int)::numeric, 3) AS neural_recall_at_3,
+       round(avg(1.0 / r_lexical)::numeric, 3) AS lexical_mrr, round(avg(1.0 / r_neural)::numeric, 3) AS neural_mrr,
+       round(avg(1.0 / candidates)::numeric, 3) AS chance_recall_at_1
+FROM cand WHERE is_target
+GROUP BY ROLLUP (kind)
+ORDER BY kind NULLS LAST""",
     },
     "ai_vs_coach": {
         "title": "AI draft vs coach final",

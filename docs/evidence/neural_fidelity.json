@@ -1,0 +1,12 @@
+{
+ "model": "sentence-transformers/all-MiniLM-L6-v2",
+ "compared": "onnx quint8_avx2 (served) vs sentence-transformers fp32 (PyTorch)",
+ "n_texts": 21,
+ "texts": "all criteria in app/seed_data.py",
+ "cosine_min": 0.9881,
+ "cosine_mean": 0.9921,
+ "cosine_max": 0.9956,
+ "measured_on": "build machine, CPU",
+ "sentence_transformers": "5.7.0",
+ "torch": "2.15.0+cu132"
+}

@@ -1,0 +1,43 @@
+{
+ "run_date": "2026-12-15",
+ "hardware": "x86_64, 2 CPU threads, no GPU",
+ "python": "3.12.3",
+ "torch": "2.15.0+cu132",
+ "transformers": "4.57.6",
+ "decoding": "greedy (do_sample=False), repetition_penalty 1.05 for the instruction model",
+ "ran_on": "build machine, offline; replayed by the web service, never run there",
+ "models": {
+  "vision_language": {
+   "name": "HuggingFaceTB/SmolVLM-256M-Instruct",
+   "license": "Apache-2.0",
+   "weights_sha256": "74dea5904032e5ae99a2e0eef5179e6ac0f1dedc3ab0c7c2a5d4d387c843203e",
+   "source": "https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct"
+  },
+  "instruction": {
+   "name": "Qwen/Qwen2.5-0.5B-Instruct",
+   "license": "Apache-2.0",
+   "weights_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+   "source": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"
+  }
+ },
+ "evaluation": {
+  "inputs": 8,
+  "note": "Prompts were written and adjusted while looking at these same inputs, so rates describe this prototype, not the model in general.",
+  "grounded": {
+   "n": 8,
+   "json_parsed": 1.0,
+   "all_checks_passed": 0.125,
+   "invented_numbers": 0.375,
+   "unsupported_claims": 0.0,
+   "uncited_or_unretrieved_criteria": 0.75
+  },
+  "ungrounded": {
+   "n": 8,
+   "json_parsed": 1.0,
+   "all_checks_passed": 0.0,
+   "invented_numbers": 0.0,
+   "unsupported_claims": 0.0,
+   "uncited_or_unretrieved_criteria": 1.0
+  }
+ }
+}

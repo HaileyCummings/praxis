@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
-from . import config, jobs, samples
+from . import config, jobs, motion_sessions, neural, samples
 from .assessment import Draft, validate_references
 from .db import Db
 from .embeddings import EMBEDDING_MODEL, embed, to_pg
@@ -125,7 +125,8 @@ async def demo_session(request: Request):
         ids = []
         for name in ("Avery (fictional)", "Jordan (fictional)"):
             ids.append((await (await c.execute("INSERT INTO athletes (org_id, name) VALUES (%s,%s) RETURNING id", (org_id, name))).fetchone())["id"])
-        rub = {f"{r['domain']}": r["id"] for r in await (await c.execute("SELECT id, domain FROM rubrics WHERE version = 1")).fetchall()}
+        rub = {f"{r['domain']}": r["id"] for r in await (await c.execute("SELECT id, domain FROM rubrics WHERE org_id IS NULL AND version = 1")).fetchall()}
+        rub["culinary_v2"] = (await (await c.execute("SELECT id FROM rubrics WHERE org_id IS NULL AND domain='culinary' AND version=2")).fetchone())["id"]
     return SessionOut(token=token, expires_in_minutes=st.settings.demo_ttl_minutes, actions_allowed=st.settings.demo_actions_max,
                       notice="Disposable synthetic sandbox. Nothing here touches shared records. Send the token as X-Demo-Session.",
                       athlete_ids=ids, rubric_ids=rub)
@@ -146,7 +147,7 @@ async def status(request: Request):
 
 @app.get("/api/public/sql", tags=["public"], dependencies=[Depends(public_limit)])
 async def sql_catalog():
-    return [{"name": k, **{x: v[x] for x in ("title", "explains", "params", "sql")}} for k, v in QUERIES.items()]
+    return [{"name": k, "embedder": v.get("embedder"), **{x: v[x] for x in ("title", "explains", "params", "sql")}} for k, v in QUERIES.items()]
 
 
 @app.get("/api/public/sql/{name}", tags=["public"], dependencies=[Depends(public_limit)])
@@ -164,7 +165,12 @@ async def sql_run(name: str, request: Request, athlete_id: int | None = None, ru
         args[p] = val
     if "query" in args:
         try:
-            args["qvec"] = to_pg(embed(args.pop("query")))
+            if q.get("embedder") == "neural":
+                if not neural.available():
+                    raise HTTPException(503, "The neural embedding model is not available on this server")
+                args["qvec"] = to_pg(await asyncio.to_thread(neural.embed, args.pop("query")))
+            else:
+                args["qvec"] = to_pg(embed(args.pop("query")))
         except ValueError:
             raise HTTPException(422, "Query has no embeddable words")
     async with request.app.state.db.tx(readonly=True, timeout_ms=3000) as c:
@@ -207,6 +213,23 @@ async def curated(request: Request):
     return json.loads(json.dumps({"athletes": ath, "rubrics": rub, "assessments": ass}, default=str))
 
 
+@app.get("/api/public/showcase", tags=["public"], dependencies=[Depends(public_limit)])
+async def showcase(request: Request):
+    """The curated records built from licensed photographs and clips: the stored machine draft, the synthetic coach decision, and the
+    athletes, so the site can show real-media assessments without a sandbox. Coach decisions here are synthetic and labelled so."""
+    async with request.app.state.db.tx(readonly=True) as c:
+        org = (await (await c.execute("SELECT curated_org_id() AS id")).fetchone())["id"]
+        await c.execute("SELECT set_config('app.org_id', %s, true)", (str(org),))
+        ath = await (await c.execute("SELECT id, name FROM athletes ORDER BY id")).fetchall()
+        rows = await (await c.execute(
+            """SELECT s.media_ref, s.athlete_id, s.event_label, a.id AS assessment_id, a.status, a.abstained, a.ai_draft, a.final, r.decision, r.notes, r.reviewer
+               FROM submissions s JOIN assessments a ON a.org_id=s.org_id AND a.submission_id=s.id
+               LEFT JOIN reviews r ON r.org_id=a.org_id AND r.assessment_id=a.id
+               WHERE s.media_ref LIKE 'sample:photo:%%' OR s.media_ref LIKE 'clip:%%' ORDER BY s.id""")).fetchall()
+    return json.loads(json.dumps({"athletes": ath, "records": rows,
+                                  "note": "Coach decisions on these records are synthetic (written by the project author as test data), not those of a real coach."}, default=str))
+
+
 # ---------------------------------------------------------------- /v1 (sandbox token or API key)
 class AthleteIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
@@ -216,8 +239,18 @@ class SubmissionIn(BaseModel):
     rubric_id: int
     athlete_id: int | None = None
     request_key: str = Field(min_length=8, max_length=128)
-    sample: Literal["even_golden", "pale", "patchy", "burnt", "dark_photo", "blurred"] | None = Field(
-        default=None, description="Run the culinary pipeline on a built-in synthetic test image. Public upload is disabled.")
+    sample: Literal["even_golden", "pale", "patchy", "burnt", "dark_photo", "blurred",
+                    "photo:plated_main", "photo:sushi_platter", "photo:pancakes", "photo:dry_pasta", "photo:dark_toast", "photo:leftovers"] | None = Field(
+        default=None, description=("Run the culinary pipeline on a built-in test image: a synthetic plate (rubric v1) or a licensed photograph "
+                                   "(`photo:*`, rubric v2). Public upload is disabled."))
+
+
+class MotionIn(BaseModel):
+    rubric_id: int
+    athlete_id: int
+    clip_id: Literal["6541665", "6541842"] = Field(description="A licensed sample clip whose pose analysis ran offline. Public upload is disabled.")
+    event: str | None = Field(default=None, min_length=1, max_length=80, pattern=r"^[A-Za-z0-9 ,.()'/-]+$", description="Optional label for the event the clip came from.")
+    request_key: str = Field(min_length=8, max_length=128)
 
 
 class ReviewIn(BaseModel):
@@ -229,6 +262,7 @@ class ReviewIn(BaseModel):
 class SearchIn(BaseModel):
     rubric_id: int
     query: str = Field(min_length=1, max_length=500)
+    mode: Literal["lexical", "neural"] = Field(default="lexical", description="`neural` embeds the query on the server with the local MiniLM ONNX model (live inference).")
 
 
 class KnowledgeIn(BaseModel):
@@ -273,11 +307,13 @@ async def submit(s: SubmissionIn, request: Request, p: Principal = Depends(requi
             n = (await (await c.execute("SELECT count(*) AS n FROM submissions")).fetchone())["n"]
             if n >= 25:
                 raise HTTPException(429, "Sandbox submission limit reached")
-        rub = await (await c.execute("SELECT domain FROM rubrics WHERE id=%s AND (org_id IS NULL OR org_id=%s)", (s.rubric_id, p.org_id))).fetchone()
+        rub = await (await c.execute("SELECT domain, version FROM rubrics WHERE id=%s AND (org_id IS NULL OR org_id=%s)", (s.rubric_id, p.org_id))).fetchone()
         if not rub:
             raise HTTPException(422, "Unknown rubric_id")
         if s.sample and rub["domain"] != "culinary":
             raise HTTPException(422, "Built-in samples exist for the culinary rubric only")
+        if s.sample and s.sample.startswith("photo:") and rub["version"] != 2:
+            raise HTTPException(422, "Licensed photographs are assessed with culinary rubric v2")
         row = await (await c.execute(
             """INSERT INTO submissions (org_id, athlete_id, rubric_id, request_key, media_ref) VALUES (%s,%s,%s,%s,%s)
                ON CONFLICT (org_id, request_key) DO NOTHING RETURNING *""",
@@ -291,6 +327,64 @@ async def submit(s: SubmissionIn, request: Request, p: Principal = Depends(requi
         if s.sample:
             job = await jobs.enqueue(c, p.org_id, "assess", {"submission_id": row["id"], "sample": s.sample}, f"assess:{row['id']}")
     return {"submission": row, "created": created, "job": {"id": job["id"], "status": job["status"]} if job else None}
+
+
+@app.post("/v1/motion/sessions", tags=["v1"])
+async def motion_session(m: MotionIn, p: Principal = Depends(require("submitter", "coach")), db: Db = Depends(dbc)):
+    """Record a motion-analysis session for an athlete from a licensed sample clip. Inference ran offline; this call writes the
+    measured angles (method, confidence, phase, source), retrieves golf criteria with pgvector and stores a cited draft for coach review.
+    Idempotent on (organization, request_key)."""
+    media_ref = f"clip:{m.clip_id}"
+    async with db.tx(p.org_id) as c:
+        if p.sandbox:
+            n = (await (await c.execute("SELECT count(*) AS n FROM submissions")).fetchone())["n"]
+            if n >= 25:
+                raise HTTPException(429, "Sandbox submission limit reached")
+            clips = (await (await c.execute("SELECT count(*) AS n FROM submissions WHERE media_ref LIKE 'clip:%%'")).fetchone())["n"]
+            if clips >= 6:   # each clip session stores a few thousand measurement rows; this keeps a 1 GB free database bounded
+                raise HTTPException(429, "Sandbox motion-session limit reached (6)")
+        rub = await (await c.execute("SELECT domain FROM rubrics WHERE id=%s AND (org_id IS NULL OR org_id=%s)", (m.rubric_id, p.org_id))).fetchone()
+        if not rub or rub["domain"] != "golf":
+            raise HTTPException(422, "Motion sessions need a golf rubric")
+        row = await (await c.execute(
+            """INSERT INTO submissions (org_id, athlete_id, rubric_id, request_key, media_ref, event_label) VALUES (%s,%s,%s,%s,%s,%s)
+               ON CONFLICT (org_id, request_key) DO NOTHING RETURNING *""", (p.org_id, m.athlete_id, m.rubric_id, m.request_key, media_ref, m.event))).fetchone()
+        created = row is not None
+        if row is None:
+            row = await (await c.execute("SELECT * FROM submissions WHERE request_key=%s", (m.request_key,))).fetchone()
+            if (row["rubric_id"], row["athlete_id"], row["media_ref"]) != (m.rubric_id, m.athlete_id, media_ref):
+                raise HTTPException(409, "Idempotency key reused with a different payload")
+        res = await motion_sessions.import_clip(c, p.org_id, row, m.clip_id, jobs.retrieve)
+    return {"submission": row, "created": created, **res}
+
+
+@app.get("/v1/assessments/{aid}/metrics", tags=["v1"])
+async def assessment_metrics(aid: int, metric: list[str] = Query(default=[]), p: Principal = Depends(require("coach")), db: Db = Depends(dbc)):
+    """Stored measurements for one assessment, ordered by time. Filter with repeated `metric` parameters."""
+    async with db.tx(p.org_id, readonly=True) as c:
+        if not await (await c.execute("SELECT 1 FROM assessments WHERE id=%s", (aid,))).fetchone():
+            raise HTTPException(404, "Not found")
+        rows = await (await c.execute(
+            """SELECT metric, phase, timestamp_ms, value, unit, confidence, method, source FROM metrics
+               WHERE assessment_id=%s AND (cardinality(%s::text[]) = 0 OR metric = ANY(%s::text[])) ORDER BY timestamp_ms, metric LIMIT 5000""",
+            (aid, metric, metric))).fetchall()
+    return rows
+
+
+@app.get("/api/public/motion/clips", tags=["public"], dependencies=[Depends(public_limit)])
+async def motion_clips():
+    """The licensed sample clips, with license facts, inference provenance, coverage, phases and the hypothetical reference comparison."""
+    return json.loads((ROOT / "static" / "media" / "golf" / "index.json").read_text())
+
+
+@app.get("/api/public/food/photos", tags=["public"], dependencies=[Depends(public_limit)])
+async def food_photos():
+    """The licensed sample photographs with creator, source page and license, and the replayed local-model outputs."""
+    reg = json.loads((ROOT / "static" / "media" / "food" / "register.json").read_text())
+    pre = jobs.preprocessed_outputs()
+    for ph in reg["photos"]:
+        ph["preprocessed_model_output"] = pre.get(ph["key"])
+    return reg
 
 
 @app.get("/v1/jobs/{job_id}", tags=["v1"])
@@ -316,7 +410,8 @@ async def list_assessments(limit: int = Query(20, ge=1, le=100), after: int = Qu
 async def get_assessment(aid: int, p: Principal = Depends(require("coach")), db: Db = Depends(dbc)):
     async with db.tx(p.org_id, readonly=True) as c:
         row = await (await c.execute(
-            """SELECT a.*, r.decision, r.notes, r.reviewer FROM assessments a
+            """SELECT a.*, r.decision, r.notes, r.reviewer, s.event_label, s.athlete_id, s.media_ref FROM assessments a
+               JOIN submissions s ON s.org_id=a.org_id AND s.id=a.submission_id
                LEFT JOIN reviews r ON r.org_id=a.org_id AND r.assessment_id=a.id WHERE a.id=%s""", (aid,))).fetchone()
     if not row:
         raise HTTPException(404, "Not found")
@@ -359,13 +454,19 @@ async def trends(athlete_id: int, p: Principal = Depends(require("coach")), db: 
 @app.post("/v1/knowledge/search", tags=["v1"])
 async def search(s: SearchIn, p: Principal = Depends(require("coach", "submitter")), db: Db = Depends(dbc)):
     try:
-        v = to_pg(embed(s.query))
+        if s.mode == "neural":
+            if not neural.available():
+                raise HTTPException(503, "The neural embedding model is not available on this server")
+            v, col = to_pg(await asyncio.to_thread(neural.embed, s.query)), "embedding_neural"
+        else:
+            v, col = to_pg(embed(s.query)), "embedding"
     except ValueError:
         raise HTTPException(422, "Query has no embeddable words")
     async with db.tx(p.org_id, readonly=True) as c:
         return await (await c.execute(
-            """SELECT source_id, source_title, content, 1 - (embedding <=> %s::vector) AS similarity
-               FROM knowledge WHERE rubric_id=%s AND (org_id IS NULL OR org_id=%s) ORDER BY embedding <=> %s::vector LIMIT 5""", (v, s.rubric_id, p.org_id, v))).fetchall()
+            f"""SELECT source_id, source_title, content, 1 - ({col} <=> %s::vector) AS similarity
+                FROM knowledge WHERE rubric_id=%s AND (org_id IS NULL OR org_id=%s) AND {col} IS NOT NULL ORDER BY {col} <=> %s::vector LIMIT 5""",
+            (v, s.rubric_id, p.org_id, v))).fetchall()
 
 
 @app.post("/v1/knowledge", status_code=201, tags=["v1"])
@@ -375,6 +476,7 @@ async def ingest(k: KnowledgeIn, p: Principal = Depends(require("coach")), db: D
         raise HTTPException(403, "Ingestion is disabled in public sandboxes")
     try:
         v = to_pg(embed(k.content))
+        nv = to_pg(await asyncio.to_thread(neural.embed, k.content)) if neural.available() else None
     except ValueError:
         raise HTTPException(422, "Content has no embeddable words")
     async with db.tx(p.org_id) as c:
@@ -382,9 +484,10 @@ async def ingest(k: KnowledgeIn, p: Principal = Depends(require("coach")), db: D
         if not rub or rub["org_id"] != p.org_id:
             raise HTTPException(403, "Can only add knowledge to your organization's own rubrics")
         return await (await c.execute(
-            """INSERT INTO knowledge (org_id, rubric_id, source_id, source_title, source_license, content, embedding, embedding_model)
-               VALUES (%s,%s,%s,%s,%s,%s,%s::vector,%s) RETURNING id, source_id""",
-            (p.org_id, k.rubric_id, k.source_id, k.source_title, k.source_license, k.content, v, EMBEDDING_MODEL))).fetchone()
+            """INSERT INTO knowledge (org_id, rubric_id, source_id, source_title, source_license, content, embedding, embedding_model,
+                                      embedding_neural, embedding_neural_model)
+               VALUES (%s,%s,%s,%s,%s,%s,%s::vector,%s,%s::vector,%s) RETURNING id, source_id""",
+            (p.org_id, k.rubric_id, k.source_id, k.source_title, k.source_license, k.content, v, EMBEDDING_MODEL, nv, neural.NEURAL_MODEL if nv else None))).fetchone()
 
 
 # ---------------------------------------------------------------- static site

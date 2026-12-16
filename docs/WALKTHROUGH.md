@@ -1,14 +1,13 @@
-# Narration outline
+# Narration script (about 6 minutes)
 
-This is a script for a recording that doesn't exist yet. It needs your voice. Each segment names what to show and what is true today.
+This script is for a recording that doesn't exist yet. It needs Hailey's voice. Each segment says what to show and what is true today.
 
 | Time | Segment | Show | Say only what is true today |
 |---|---|---|---|
-| 0:00 | Why Praxis | Header, etymology | Practical learning, and limited expert attention. |
-| 0:40 | PostgreSQL and SQL | SQL lab, `review_funnel` with the plan | Real constraints, row-level security, and a trend query with a measured plan. Benchmarks come from the build machine. |
-| 1:45 | FastAPI | Sandbox, idempotency and isolation buttons | A duplicate key with a different body returns 409. An unknown rubric returns 422. |
-| 2:45 | Culinary | Submit "Patchy disc", then the dark photo | Retrieved criteria, a cited draft, coach approval, and abstention. Images are synthetic discs. |
-| 3:45 | Motion | Synthetic overlay and chart | This is a stick figure with scripted angles. No pose detection ran. Don't present it as athlete footage. |
-| 4:45 | Assurance | `docs/ENGINEERING_JOURNAL.md` | The unknown-rubric 500, the row-level security failure, and the race I suspected and disproved. |
-| 5:30 | Future | Roadmap | Parent submissions and aspirational 2028 Olympics use. Not built. No affiliation. |
-| 6:00 | Close | Status matrix | Independent ownership, limits, next steps. |
+| 0:00 | Why Praxis | Landing page, etymology, tagline | Practical learning with limited expert attention. Software drafts, a coach decides. |
+| 0:35 | Motion | Motion room: play at 0.5x, drag the scrubber to the top of the swing | Real footage, real MediaPipe landmarks computed locally. Three views in sync. 2D angles only. Phases are approximate and withheld on the behind view. The reference is hypothetical. |
+| 1:50 | Field to Coach | Field: pick Avery, the practice round, the side clip, submit. Then Coach: approve | Real API calls write measured rows to PostgreSQL. The draft cites criteria retrieved with pgvector. The draft is immutable and the coach's decision sits beside it. |
+| 3:00 | Learn | Pick the dark toast photo; show measurements, the draft, and the model panel | OpenCV measurements. The draft never judges doneness or safety. The small model's output failed the validators and is shown only as labelled evidence. |
+| 3:50 | Retrieval | Learn retrieval comparison, then Lab, Retrieval | Lexical vs neural in SQL: recall@1 0.53 vs 0.82 on 60 queries I wrote myself. Small and not independent. |
+| 4:30 | Engineering Lab | Self-check, then the case study | PostgreSQL and FastAPI come first: row-level security, the 401 under FORCE RLS, the race I suspected and disproved. |
+| 5:30 | Limits and roadmap | Limits section, then the 2028 line | Stated limits. The 2028 Olympics line is an aspiration with no affiliation. |

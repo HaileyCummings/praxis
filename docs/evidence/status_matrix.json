@@ -1,173 +1,167 @@
 {
-  "generated_note": "Maintained by hand in scripts/check_evidence.py's companion file; the checker verifies every referenced file and test exists. 'Deployed' is no for every row until docs/DEPLOYMENT_RESULTS.md records a verified URL.",
-  "rows": [
-    {
-      "capability": "PostgreSQL schema, constraints, RLS, roles, migrations",
-      "priority": "P0",
-      "implemented": "yes",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Alembic 0001-0003. Tested as a non-owner role on PostgreSQL 16.16. Separate runtime role depends on host permissions; fallback is owner under FORCE RLS."
-    },
-    {
-      "capability": "SQL: CTE, window functions, FILTER aggregates, keyset pagination",
-      "priority": "P0",
-      "implemented": "yes",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Curated read-only queries; values checked against hand computation."
-    },
-    {
-      "capability": "FastAPI: typed contracts, OpenAPI, error mapping, readiness",
-      "priority": "P0",
-      "implemented": "yes",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Starter's 500 on unknown rubric fixed and covered by a regression test."
-    },
-    {
-      "capability": "Anonymous public browsing and isolated sandboxes",
-      "priority": "P0",
-      "implemented": "yes",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Sandbox expiry, quota, capacity cap, and per-IP rate limits tested. Rate limiter is in-process (single instance)."
-    },
-    {
-      "capability": "Real identity and roles for privileged operations",
-      "priority": "P0",
-      "implemented": "partial",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Hashed API keys with admin, coach, and submitter roles. Not an OAuth or SSO system; no user management UI."
-    },
-    {
-      "capability": "Concurrency: review race, idempotency, job claiming",
-      "priority": "P0",
-      "implemented": "yes",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Concurrent tests plus a mutation check showing which layer carries the guarantee."
-    },
-    {
-      "capability": "Benchmark: EXPLAIN (ANALYZE, BUFFERS) before and after index",
-      "priority": "P0",
-      "implemented": "yes",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Run on the build machine with synthetic data, not on Render."
-    },
-    {
-      "capability": "pgvector retrieval scoped to rubric version and tenant, HNSW",
-      "priority": "P1",
-      "implemented": "yes",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Embedding is a local hashed n-gram model (lexical, not neural). HNSW recall measured at 0.62-0.82 on random vectors."
-    },
-    {
-      "capability": "Embedding ingestion with provenance",
-      "priority": "P1",
-      "implemented": "yes",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Source id, title, licence, model, and timestamp stored. Disabled in public sandboxes."
-    },
-    {
-      "capability": "Durable job queue with retries",
-      "priority": "P1",
-      "implemented": "yes",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Runs in-process on the free tier; can run as a separate process."
-    },
-    {
-      "capability": "Culinary assessment: retrieve, validate, abstain, human review",
-      "priority": "P1",
-      "implemented": "partial",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Classical CV plus rules on synthetic images. No generative or vision-language model. Thresholds are uncalibrated."
-    },
-    {
-      "capability": "Private upload storage with signed access",
-      "priority": "P1",
-      "implemented": "no",
-      "tested": "no",
-      "deployed": "no",
-      "notes": "Not built. Public upload is intentionally disabled."
-    },
-    {
-      "capability": "Golf motion: angles, timestamps, occlusion, overlay, skeleton, H.264",
-      "priority": "P1",
-      "implemented": "yes",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Verified with scripted landmarks and a blank video through the real MediaPipe backend. Pose detection on a real athlete clip has not been run."
-    },
-    {
-      "capability": "Coach-approved reference comparison",
-      "priority": "P1",
-      "implemented": "yes",
-      "tested": "yes",
-      "deployed": "no",
-      "notes": "Pure function with tests; not yet connected to stored references or the UI."
-    },
-    {
-      "capability": "Preprocessed real-footage demo",
-      "priority": "P1",
-      "implemented": "no",
-      "tested": "no",
-      "deployed": "no",
-      "notes": "Needs a licensed adult clip. The media register is empty on purpose."
-    },
-    {
-      "capability": "CI with real Postgres",
-      "priority": "P2",
-      "implemented": "yes",
-      "tested": "no",
-      "deployed": "no",
-      "notes": "Workflow written; it has not run because no repository is connected."
-    },
-    {
-      "capability": "Docker image",
-      "priority": "P2",
-      "implemented": "yes",
-      "tested": "no",
-      "deployed": "no",
-      "notes": "Dockerfile written; see docs/DEPLOYMENT_RESULTS.md for whether it was built."
-    },
-    {
-      "capability": "Deployment on Render and link from hirehailey.com",
-      "priority": "P2",
-      "implemented": "no",
-      "tested": "no",
-      "deployed": "no",
-      "notes": "Blocked: needs Render and Cloudflare access. See docs/DEPLOYMENT_RESULTS.md."
-    },
-    {
-      "capability": "Narrated walkthrough recording",
-      "priority": "P2",
-      "implemented": "no",
-      "tested": "no",
-      "deployed": "no",
-      "notes": "Script exists. No recording."
-    },
-    {
-      "capability": "Parent/athlete upload, practice plans, track and swim",
-      "priority": "Future",
-      "implemented": "no",
-      "tested": "no",
-      "deployed": "no",
-      "notes": "Roadmap only."
-    },
-    {
-      "capability": "Officiate: evidence review for the 2028 Olympics",
-      "priority": "Future",
-      "implemented": "no",
-      "tested": "no",
-      "deployed": "no",
-      "notes": "Aspirational. No affiliation implied. Human officials would decide."
-    }
-  ]
+ "generated_note": "Maintained by hand; scripts/check_evidence.py verifies every file and test named in the competency map. 'Deployed: yes' means verified on the live Render service; 'replayed' means the output is a saved local run served by the live site. 'pending' means built and tested locally but not yet verified on the live service.",
+ "rows": [
+  {
+   "capability": "PostgreSQL schema, constraints, RLS, roles, Alembic 0001-0005",
+   "priority": "P0",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "pending",
+   "kind": "Live",
+   "notes": "Tested as a non-owner role on PostgreSQL 16. Render runs the same migrations at start-up. Where the host allows no second role the app runs as owner under FORCE RLS."
+  },
+  {
+   "capability": "SQL: CTE, window functions, FILTER aggregates, keyset pagination, rank() evaluation",
+   "priority": "P0",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "pending",
+   "kind": "Live",
+   "notes": "Curated read-only queries. retrieval_quality ranks every criterion with rank() OVER (PARTITION BY ...) and returns recall and MRR."
+  },
+  {
+   "capability": "FastAPI: typed contracts, OpenAPI, error mapping, readiness",
+   "priority": "P0",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "yes",
+   "kind": "Live",
+   "notes": "Unknown rubric returns 422, not 500. /ready fails when the database revision differs from the build."
+  },
+  {
+   "capability": "Anonymous public browsing and isolated sandboxes",
+   "priority": "P0",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "pending",
+   "kind": "Live",
+   "notes": "Sandboxes expire after 2 h, allow 150 actions and 6 motion sessions, and are capped at 40 live. In-process rate limiter, single instance."
+  },
+  {
+   "capability": "Role-based API keys for privileged operations",
+   "priority": "P0",
+   "implemented": "partial",
+   "tested": "yes",
+   "deployed": "yes",
+   "kind": "Live",
+   "notes": "Hashed keys with admin, coach and submitter roles. Not OAuth or SSO."
+  },
+  {
+   "capability": "Concurrency: review race, idempotency, job claiming",
+   "priority": "P0",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "yes",
+   "kind": "Live",
+   "notes": "Exactly one of N concurrent reviews wins. Mutation check shows which layer carries the guarantee."
+  },
+  {
+   "capability": "Benchmark: EXPLAIN (ANALYZE, BUFFERS) before and after an index; exact vs HNSW",
+   "priority": "P0",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "preprocessed",
+   "kind": "Preprocessed",
+   "notes": "Measured on the build machine with synthetic data, not on Render."
+  },
+  {
+   "capability": "pgvector retrieval, rubric-scoped, HNSW on 256-d and 384-d vectors",
+   "priority": "P1",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "pending",
+   "kind": "Live",
+   "notes": "Neural query embedded on the server by a local ONNX MiniLM (live inference)."
+  },
+  {
+   "capability": "Retrieval evaluation: lexical vs neural, recall@k and MRR in SQL",
+   "priority": "P1",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "pending",
+   "kind": "Live",
+   "notes": "60 author-written queries over 20 criteria. Small, not independent. Bootstrap intervals in retrieval_eval.json."
+  },
+  {
+   "capability": "Durable job queue with retries",
+   "priority": "P1",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "yes",
+   "kind": "Live",
+   "notes": "Runs in-process on the free tier."
+  },
+  {
+   "capability": "Culinary: OpenCV measurements on six licensed photos, retrieval, validated rule-based draft, abstention, human review",
+   "priority": "P1",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "pending",
+   "kind": "Live + rule-based",
+   "notes": "Thresholds are uncalibrated. Never infers doneness, temperature or safety. Coach decisions on curated records are synthetic."
+  },
+  {
+   "capability": "Local vision-language and instruction model outputs (SmolVLM-256M, Qwen2.5-0.5B)",
+   "priority": "P2",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "pending",
+   "kind": "Preprocessed",
+   "notes": "Run offline; the site replays them. 1 of 8 grounded outputs passed the validators; failures are shown, never used as feedback."
+  },
+  {
+   "capability": "Golf motion: real MediaPipe landmarks, angles, phases, overlay, skeleton reconstruction on two licensed clips",
+   "priority": "P1",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "pending",
+   "kind": "Preprocessed",
+   "notes": "2D only, complexity-1 model, rule-based approximate phases (withheld on the behind-view clip), hypothetical reference. Stored live via /v1/motion/sessions."
+  },
+  {
+   "capability": "Parent-to-coach flow: athlete, event, clip, measurements, review, history",
+   "priority": "P1",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "pending",
+   "kind": "Live",
+   "notes": "Fictional people; real API and database operations in a sandbox."
+  },
+  {
+   "capability": "Synthetic stick-figure fixture for pipeline tests",
+   "priority": "P2",
+   "implemented": "yes",
+   "tested": "yes",
+   "deployed": "pending",
+   "kind": "Synthetic",
+   "notes": "A mathematical test fixture, not athlete footage."
+  },
+  {
+   "capability": "Private upload storage with signed access",
+   "priority": "P2",
+   "implemented": "no",
+   "tested": "no",
+   "deployed": "no",
+   "kind": "Not built",
+   "notes": "Public upload is intentionally disabled."
+  },
+  {
+   "capability": "Track, swim, baseball and cheer rubrics",
+   "priority": "P3",
+   "implemented": "no",
+   "tested": "no",
+   "deployed": "no",
+   "kind": "Roadmap",
+   "notes": "Only golf and culinary rubrics exist."
+  },
+  {
+   "capability": "Officiating evidence review (the 2028 aspiration)",
+   "priority": "P3",
+   "implemented": "no",
+   "tested": "no",
+   "deployed": "no",
+   "kind": "Roadmap",
+   "notes": "Not built, no affiliation implied, humans decide."
+  }
+ ]
 }

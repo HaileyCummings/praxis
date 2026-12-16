@@ -1,0 +1,296 @@
+{
+ "what": "Retrieval quality of lexical (hashed n-gram, 256-d) vs neural (all-MiniLM-L6-v2 int8 ONNX, 384-d) embeddings, ranked in PostgreSQL with pgvector",
+ "queries": 60,
+ "criteria_in_corpus": 21,
+ "caveat": "Small set written by the same author as the criteria (60 queries, 20 criteria in four rubrics). Not an independent benchmark; do not read it as a general claim about either model.",
+ "chance_recall_at_1": 0.15,
+ "overall": {
+  "lexical": {
+   "queries": 60,
+   "recall_at_1": 0.533,
+   "recall_at_1_ci95": [
+    0.4,
+    0.667
+   ],
+   "recall_at_3": 0.817,
+   "recall_at_3_ci95": [
+    0.717,
+    0.9
+   ],
+   "mrr": 0.691,
+   "mrr_ci95": [
+    0.6,
+    0.776
+   ]
+  },
+  "neural": {
+   "queries": 60,
+   "recall_at_1": 0.817,
+   "recall_at_1_ci95": [
+    0.717,
+    0.9
+   ],
+   "recall_at_3": 0.95,
+   "recall_at_3_ci95": [
+    0.883,
+    1.0
+   ],
+   "mrr": 0.885,
+   "mrr_ci95": [
+    0.817,
+    0.94
+   ]
+  }
+ },
+ "by_kind": {
+  "keyword": {
+   "lexical": {
+    "queries": 20,
+    "recall_at_1": 0.7,
+    "recall_at_1_ci95": [
+     0.5,
+     0.9
+    ],
+    "recall_at_3": 1.0,
+    "recall_at_3_ci95": [
+     1.0,
+     1.0
+    ],
+    "mrr": 0.85,
+    "mrr_ci95": [
+     0.75,
+     0.95
+    ]
+   },
+   "neural": {
+    "queries": 20,
+    "recall_at_1": 1.0,
+    "recall_at_1_ci95": [
+     1.0,
+     1.0
+    ],
+    "recall_at_3": 1.0,
+    "recall_at_3_ci95": [
+     1.0,
+     1.0
+    ],
+    "mrr": 1.0,
+    "mrr_ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "paraphrase": {
+   "lexical": {
+    "queries": 20,
+    "recall_at_1": 0.4,
+    "recall_at_1_ci95": [
+     0.2,
+     0.6
+    ],
+    "recall_at_3": 0.6,
+    "recall_at_3_ci95": [
+     0.4,
+     0.8
+    ],
+    "mrr": 0.56,
+    "mrr_ci95": [
+     0.404,
+     0.719
+    ]
+   },
+   "neural": {
+    "queries": 20,
+    "recall_at_1": 0.7,
+    "recall_at_1_ci95": [
+     0.5,
+     0.9
+    ],
+    "recall_at_3": 0.9,
+    "recall_at_3_ci95": [
+     0.75,
+     1.0
+    ],
+    "mrr": 0.811,
+    "mrr_ci95": [
+     0.67,
+     0.932
+    ]
+   }
+  },
+  "indirect": {
+   "lexical": {
+    "queries": 20,
+    "recall_at_1": 0.5,
+    "recall_at_1_ci95": [
+     0.3,
+     0.7
+    ],
+    "recall_at_3": 0.85,
+    "recall_at_3_ci95": [
+     0.65,
+     1.0
+    ],
+    "mrr": 0.663,
+    "mrr_ci95": [
+     0.513,
+     0.815
+    ]
+   },
+   "neural": {
+    "queries": 20,
+    "recall_at_1": 0.75,
+    "recall_at_1_ci95": [
+     0.55,
+     0.95
+    ],
+    "recall_at_3": 0.95,
+    "recall_at_3_ci95": [
+     0.85,
+     1.0
+    ],
+    "mrr": 0.843,
+    "mrr_ci95": [
+     0.703,
+     0.96
+    ]
+   }
+  }
+ },
+ "neural_misses": [
+  {
+   "query": "can you tell if the dish is salty enough from a picture",
+   "expected": "culinary-v1#seasoning",
+   "neural_rank": 2,
+   "neural_top": "culinary-v1#focus",
+   "lexical_rank": 3
+  },
+  {
+   "query": "which parts of the dish need a human to taste it",
+   "expected": "culinary-v1#seasoning",
+   "neural_rank": 2,
+   "neural_top": "culinary-v1#plating",
+   "lexical_rank": 2
+  },
+  {
+   "query": "a large black patch on the plate could be burnt food or just a dark sauce",
+   "expected": "culinary-v2#dark_regions",
+   "neural_rank": 2,
+   "neural_top": "culinary-v2#composition",
+   "lexical_rank": 4
+  },
+  {
+   "query": "what share of the picture is nearly black",
+   "expected": "culinary-v2#dark_regions",
+   "neural_rank": 2,
+   "neural_top": "culinary-v2#exposure",
+   "lexical_rank": 5
+  },
+  {
+   "query": "table texture makes the image look noisy",
+   "expected": "culinary-v2#visual_busyness",
+   "neural_rank": 5,
+   "neural_top": "culinary-v2#focus",
+   "lexical_rank": 1
+  },
+  {
+   "query": "is this chicken cooked all the way through",
+   "expected": "culinary-v2#limits",
+   "neural_rank": 2,
+   "neural_top": "culinary-v2#composition",
+   "lexical_rank": 4
+  },
+  {
+   "query": "how bent is the arm at the top of the backswing",
+   "expected": "golf-v1#elbow",
+   "neural_rank": 4,
+   "neural_top": "golf-v1#view",
+   "lexical_rank": 7
+  },
+  {
+   "query": "forearm and upper arm opening and closing over time",
+   "expected": "golf-v1#elbow",
+   "neural_rank": 3,
+   "neural_top": "golf-v1#phases",
+   "lexical_rank": 5
+  },
+  {
+   "query": "lower body crouch measured in degrees",
+   "expected": "golf-v1#knee",
+   "neural_rank": 3,
+   "neural_top": "golf-v1#elbow",
+   "lexical_rank": 5
+  },
+  {
+   "query": "what happens when the body hides one of the limbs from the camera",
+   "expected": "golf-v1#occlusion",
+   "neural_rank": 7,
+   "neural_top": "golf-v1#view",
+   "lexical_rank": 5
+  },
+  {
+   "query": "when does the swing reach its top",
+   "expected": "golf-v1#phases",
+   "neural_rank": 3,
+   "neural_top": "golf-v1#reference",
+   "lexical_rank": 2
+  }
+ ],
+ "lexical_misses_count": 28,
+ "sql_result_in_database": [
+  {
+   "kind": "all queries",
+   "queries": 60,
+   "lexical_recall_at_1": 0.533,
+   "neural_recall_at_1": 0.817,
+   "lexical_recall_at_3": 0.817,
+   "neural_recall_at_3": 0.95,
+   "lexical_mrr": 0.691,
+   "neural_mrr": 0.885,
+   "chance_recall_at_1": 0.15
+  },
+  {
+   "kind": "indirect",
+   "queries": 20,
+   "lexical_recall_at_1": 0.5,
+   "neural_recall_at_1": 0.75,
+   "lexical_recall_at_3": 0.85,
+   "neural_recall_at_3": 0.95,
+   "lexical_mrr": 0.663,
+   "neural_mrr": 0.843,
+   "chance_recall_at_1": 0.15
+  },
+  {
+   "kind": "keyword",
+   "queries": 20,
+   "lexical_recall_at_1": 0.7,
+   "neural_recall_at_1": 1.0,
+   "lexical_recall_at_3": 1.0,
+   "neural_recall_at_3": 1.0,
+   "lexical_mrr": 0.85,
+   "neural_mrr": 1.0,
+   "chance_recall_at_1": 0.15
+  },
+  {
+   "kind": "paraphrase",
+   "queries": 20,
+   "lexical_recall_at_1": 0.4,
+   "neural_recall_at_1": 0.7,
+   "lexical_recall_at_3": 0.6,
+   "neural_recall_at_3": 0.9,
+   "lexical_mrr": 0.56,
+   "neural_mrr": 0.811,
+   "chance_recall_at_1": 0.15
+  }
+ ],
+ "environment": {
+  "postgres": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu",
+  "pgvector": "0.8.0",
+  "python": "3.12.3",
+  "onnxruntime_model": "all-MiniLM-L6-v2-onnx-quint8-384-v1",
+  "model_sha256": "b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21",
+  "machine": "build sandbox, 2 vCPU",
+  "run_by": "scripts/eval_retrieval.py"
+ }
+}

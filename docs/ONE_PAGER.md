@@ -1,26 +1,21 @@
 # praxis.
 **Intelligence that turns performance into progress.**
-From Greek πρᾶξις, action or practice — knowledge put into action through experience and reflection.
-Independent prototype by Hailey Cummings.
-
-Every performance is an opportunity to learn. Not every performance has an expert watching.
+From Greek πρᾶξις, action or practice: knowledge put into action through experience and reflection. An independent prototype by Hailey Cummings.
 
 ## What it does
 
-Praxis takes a submission (a culinary image today, athletic footage in the roadmap), retrieves the criteria that apply, drafts an evidence-cited assessment, and holds that draft until a coach approves or rejects it. The draft is immutable, and the coach's decision is recorded beside it. When evidence is poor, the system abstains.
+Praxis measures what a camera can show, then routes the evidence to a human. A golf clip becomes timestamped joint angles from real pose landmarks. A plated-dish photo becomes image measurements. In both cases the system retrieves versioned criteria from PostgreSQL with pgvector, writes a draft that cites them, abstains when the evidence is weak, and holds the draft until a coach approves or rejects it. The original draft is immutable.
 
-## Status
+## Evidence
 
-| Capability | Status | Evidence |
-|---|---|---|
-| PostgreSQL schema, row-level security, migrations, window and CTE queries, atomic review | Live | `docs/evidence/test_results.json`, SQL lab on the site |
-| FastAPI service, typed contracts, idempotent submissions, durable job queue | Live | 91 passing tests across two database-role modes |
-| Culinary assessment: OpenCV observation, pgvector retrieval, validated draft, abstention | Live, on synthetic test images | `app/assessment.py`, integration tests |
-| Index and vector benchmarks | Measured on the build machine | `docs/BENCHMARK.md` |
-| Motion pipeline: angles, occlusion handling, overlay, metrics | Preprocessed, on a synthetic stick figure | Recovered angles match scripted truth within 0.005 degrees |
-| Pose detection on real athlete footage | Not run | No licensed clip |
-| Generative or vision-language assessment | Not built | Hosted models are metered, and the budget is $0 |
-| Public deployment | Not yet deployed | `docs/DEPLOYMENT_RESULTS.md` |
+| Claim | Evidence |
+|---|---|
+| PostgreSQL: row-level security, migrations 0001-0005, window and CTE queries, atomic review | Non-owner-role test suite; SQL lab on the site |
+| FastAPI: typed contracts, idempotency, durable job queue, readiness | OpenAPI docs; Lab self-check runs the main path from the visitor's browser |
+| Real motion analysis: MediaPipe on two licensed clips, 574 frames, a person detected in every frame | `static/media/golf/`, `scripts/analyze_golf_footage.py` |
+| Neural retrieval: MiniLM int8 ONNX, 384-d, pgvector HNSW | recall@1 0.82 vs 0.53 lexical on 60 author-written queries (intervals in `retrieval_eval.json`) |
+| Output guard for model text | Small instruction model passed 1 of 8 grounded checks; its text is never shown as feedback |
+| Tests | 131 passing against PostgreSQL 16, including concurrency and isolation |
 
 ## Engineering map
 
@@ -28,19 +23,18 @@ Praxis takes a submission (a culinary image today, athletic footage in the roadm
 |---|---|
 | PostgreSQL and SQL | `migrations/sql/`, `app/sqllab.py`, `docs/BENCHMARK.md` |
 | Python and FastAPI | `app/main.py`, `tests/test_api_integration.py` |
-| Applied AI | `app/embeddings.py`, `app/assessment.py` |
-| Motion | `app/motion.py`, `tests/test_motion.py` |
-| Assurance | `docs/ENGINEERING_JOURNAL.md`, `docs/SECURITY.md`, `.github/workflows/ci.yml` |
+| Applied AI | `app/neural.py`, `app/assessment.py`, `app/generation_checks.py` |
+| Motion | `scripts/analyze_golf_footage.py`, `app/motion_sessions.py` |
+| Assurance | `docs/ENGINEERING_JOURNAL.md` (case study), `docs/SECURITY.md`, `.github/workflows/ci.yml` |
 
 ## Limits
 
-- Embeddings are a local hashed n-gram model: lexical, not semantic.
-- Thresholds are uncalibrated and the findings are rule-based.
-- The rate limiter and worker assume one instance.
-- The free database expires 30 days after creation.
+- Motion is 2D from one view, with a smaller pose model, approximate rule-based phases and a hypothetical reference. No speed, force or injury claims.
+- Photo thresholds are uncalibrated. Praxis never infers doneness, temperature or safety.
+- The retrieval evaluation is small and written by the author of the criteria.
+- Coach decisions on curated records are synthetic. Media is Pexels-licensed and credited.
+- Free hosting: about a minute to wake; the database expires January 14, 2027.
 
 ## Roadmap
 
-Product vision: culinary assessment, parent-submitted athletic footage, coach-reviewed feedback, and longitudinal development.
-
-Coming to the 2028 Olympics? Aspirational future use: suggested scores and evidence-assisted close-call reviews. No Olympic affiliation implied, and none of this is built.
+Coming to the 2028 Olympics? An aspiration only: evidence-assisted review where human officials always decide. No Olympic affiliation exists or is implied, and nothing here is built.

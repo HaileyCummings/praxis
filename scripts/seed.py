@@ -10,11 +10,15 @@ import os
 import sys
 from pathlib import Path
 from psycopg.types.json import Jsonb
-from app import jobs
+from app import jobs, motion_sessions, neural
 from app.db import Db
 from app.embeddings import EMBEDDING_MODEL, embed, to_pg
 from app.security import sha256
 from app.seed_data import LICENSE, RUBRICS
+
+
+NEURAL = neural.available()
+ROOT = Path(__file__).resolve().parent.parent
 
 
 async def seed(url: str) -> dict:
@@ -29,12 +33,15 @@ async def seed(url: str) -> dict:
                        ON CONFLICT (org_id, domain, version) DO UPDATE SET title = EXCLUDED.title RETURNING id""",
                     (domain, version, title))).fetchone())["id"]
                 for sid, stitle, content in items:
+                    nv = to_pg(neural.embed(content)) if NEURAL else None
                     await c.execute(
-                        """INSERT INTO knowledge (org_id, rubric_id, source_id, source_title, source_license, content, embedding, embedding_model)
-                           VALUES (NULL,%s,%s,%s,%s,%s,%s::vector,%s)
+                        """INSERT INTO knowledge (org_id, rubric_id, source_id, source_title, source_license, content, embedding, embedding_model,
+                                                  embedding_neural, embedding_neural_model)
+                           VALUES (NULL,%s,%s,%s,%s,%s,%s::vector,%s,%s::vector,%s)
                            ON CONFLICT (rubric_id, source_id) DO UPDATE SET content = EXCLUDED.content, embedding = EXCLUDED.embedding,
-                             embedding_model = EXCLUDED.embedding_model, ingested_at = now()""",
-                        (rid, sid, stitle, LICENSE, content, to_pg(embed(content)), EMBEDDING_MODEL))
+                             embedding_model = EXCLUDED.embedding_model, embedding_neural = EXCLUDED.embedding_neural,
+                             embedding_neural_model = EXCLUDED.embedding_neural_model, ingested_at = now()""",
+                        (rid, sid, stitle, LICENSE, content, to_pg(embed(content)), EMBEDDING_MODEL, nv, neural.NEURAL_MODEL if NEURAL else None))
             out["rubrics"] = {f"{d}-v{v}": r["id"] for r in await (await c.execute("SELECT id, domain, version FROM rubrics")).fetchall()
                               for d, v in [(r["domain"], r["version"])]}
             cur = await (await c.execute("SELECT id FROM organizations WHERE kind='curated' LIMIT 1")).fetchone()
@@ -78,6 +85,8 @@ async def seed(url: str) -> dict:
                                VALUES (%s,%s,%s,'unlabeled',%s,'degrees',0,'synthetic showcase value',1.0,'synthetic')""",
                             (org, a["id"], metric, val))
                 out["athletes"] = ath
+        await seed_eval_queries(db)
+        await seed_real_media(db, out)
         # Load the benchmark measured on the build machine so the evidence page reads it from the database.
         bench = Path(__file__).resolve().parent.parent / "docs" / "evidence" / "benchmark.json"
         if bench.exists():
@@ -103,6 +112,75 @@ async def seed(url: str) -> dict:
     finally:
         await db.close()
     return out
+
+
+async def seed_eval_queries(db: Db) -> None:
+    """Shared evaluation queries with both embeddings, so retrieval quality can be measured in SQL (see app/sqllab.py)."""
+    doc = json.loads((ROOT / "docs" / "evidence" / "retrieval_eval_queries.json").read_text())
+    qs = doc["queries"]
+    vecs = neural.embed_many([q["query"] for q in qs]) if NEURAL else None
+    async with db.tx() as c:
+        for i, q in enumerate(qs):
+            await c.execute(
+                """INSERT INTO eval_queries (query, expected_source_id, kind, embedding, embedding_model, embedding_neural, embedding_neural_model)
+                   VALUES (%s,%s,%s,%s::vector,%s,%s::vector,%s)
+                   ON CONFLICT (query) DO UPDATE SET expected_source_id = EXCLUDED.expected_source_id, kind = EXCLUDED.kind, embedding = EXCLUDED.embedding,
+                     embedding_model = EXCLUDED.embedding_model, embedding_neural = EXCLUDED.embedding_neural,
+                     embedding_neural_model = EXCLUDED.embedding_neural_model""",
+                (q["query"], q["expected_source_id"], q["kind"], to_pg(embed(q["query"])), EMBEDDING_MODEL,
+                 to_pg(vecs[i].tolist()) if NEURAL else None, neural.NEURAL_MODEL if NEURAL else None))
+
+
+PHOTO_REVIEWS = {
+    "plated_main": ("approved", "Matches what I see: wide colour range, no large dark region. The limits line is right."),
+    "sushi_platter": ("approved", "Agree. Busy frame, mostly because of the platter and props."),
+    "pancakes": ("approved", "Fine. Pale plate and syrup shine skew some of the colour numbers."),
+    "dry_pasta": ("approved", "Nothing here says anything about doneness, and the draft does not claim any. Correct."),
+    "dark_toast": ("approved", "The large dark area is worth a look. The model could not know whether it is char, and said so."),
+    "leftovers": ("rejected", "This is a table after a meal, not a plated dish. Out of scope for this rubric."),
+}
+CLIP_REVIEWS = {
+    "6541665": ("approved", "Measured ranges recorded. Phase times look right against the footage. No grade without an approved reference."),
+    "6541842": ("approved", "Far-side joints are hidden from behind, so they are dropped. Phases withheld is the correct call here."),
+}
+
+
+async def seed_real_media(db: Db, out: dict) -> None:
+    """Idempotent: adds licensed-photo and real-footage assessments to the curated showcase, keyed by request_key, so an existing
+    database gains them on redeploy without duplicating anything. Coach decisions here are synthetic and labelled so."""
+    async with db.tx() as c:
+        org = await (await c.execute("SELECT id FROM organizations WHERE kind='curated' LIMIT 1")).fetchone()
+    if not org:
+        return
+    org = org["id"]
+    async with db.tx(org) as c:
+        ath = {r["name"]: r["id"] for r in await (await c.execute("SELECT id, name FROM athletes")).fetchall()}
+        rub = {(r["domain"], r["version"]): r["id"] for r in await (await c.execute("SELECT id, domain, version FROM rubrics WHERE org_id IS NULL")).fetchall()}
+        if "Riley (fictional)" not in ath:
+            ath["Riley (fictional)"] = (await (await c.execute("INSERT INTO athletes (org_id, name) VALUES (%s,'Riley (fictional)') RETURNING id", (org,))).fetchone())["id"]
+        added = 0
+        async def review(aid, decision, note):
+            await c.execute("UPDATE assessments SET status=%s, final=ai_draft WHERE id=%s AND status='draft'", (decision, aid))
+            await c.execute("INSERT INTO reviews (org_id, assessment_id, decision, reviewer, notes) VALUES (%s,%s,%s,'curated-coach (synthetic)',%s)", (org, aid, decision, note))
+        for key, (decision, note) in PHOTO_REVIEWS.items():
+            rk = f"curated-photo-{key}"
+            if await (await c.execute("SELECT 1 FROM submissions WHERE request_key=%s", (rk,))).fetchone():
+                continue
+            sub = await (await c.execute("INSERT INTO submissions (org_id, athlete_id, rubric_id, request_key, media_ref) VALUES (%s,%s,%s,%s,%s) RETURNING id",
+                                         (org, ath["Avery (fictional)"], rub[("culinary", 2)], rk, f"sample:photo:{key}"))).fetchone()
+            res = await jobs.run_assess(c, org, {"submission_id": sub["id"], "sample": f"photo:{key}"})
+            await review(res["assessment_id"], decision, note)
+            added += 1
+        for clip, (decision, note) in CLIP_REVIEWS.items():
+            rk = f"curated-clip-{clip}"
+            if await (await c.execute("SELECT 1 FROM submissions WHERE request_key=%s", (rk,))).fetchone():
+                continue
+            sub = await (await c.execute("INSERT INTO submissions (org_id, athlete_id, rubric_id, request_key, media_ref) VALUES (%s,%s,%s,%s,%s) RETURNING id",
+                                         (org, ath["Riley (fictional)"], rub[("golf", 1)], rk, f"clip:{clip}"))).fetchone()
+            res = await motion_sessions.import_clip(c, org, {"id": sub["id"], "rubric_id": rub[("golf", 1)]}, clip, jobs.retrieve)
+            await review(res["assessment_id"], decision, note)
+            added += 1
+    out["real_media_records_added"] = added
 
 
 if __name__ == "__main__":

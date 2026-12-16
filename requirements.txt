@@ -7,3 +7,5 @@ numpy==2.5.3
 opencv-python-headless==5.0.0.93
 alembic==1.20.1
 sqlalchemy==2.1.10
+onnxruntime==1.32.0
+tokenizers==0.22.2

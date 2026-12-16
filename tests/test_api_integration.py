@@ -26,7 +26,7 @@ async def run_sample(client, hdr, info, sample="even_golden"):
 async def test_ready_and_health(client):
     assert (await client.get("/health")).json() == {"status": "ok"}
     r = await client.get("/ready")
-    assert r.status_code == 200 and r.json()["revision"] == "0003"
+    assert r.status_code == 200 and r.json()["revision"] == "0005"
 
 
 async def test_ready_fails_on_schema_mismatch(client, monkeypatch):
@@ -369,7 +369,8 @@ async def test_no_secrets_in_public_payloads(client):
 
 
 async def test_knowledge_search_is_scoped_to_rubric(client):
-    r = await client.post("/v1/knowledge/search", headers=COACH, json={"rubric_id": 2, "query": "elbow angle"})
+    hdr, info = await new_sandbox(client, "10.0.9.9")
+    r = await client.post("/v1/knowledge/search", headers=hdr, json={"rubric_id": info["rubric_ids"]["golf"], "query": "elbow angle"})
     ids = [x["source_id"] for x in r.json()]
     assert ids and all(i.startswith("golf-v1#") for i in ids) and ids[0] == "golf-v1#elbow"
     r = await client.post("/v1/knowledge/search", headers=COACH, json={"rubric_id": 1, "query": "pale grey under-seared surface"})

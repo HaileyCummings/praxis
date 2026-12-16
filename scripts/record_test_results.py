@@ -35,7 +35,7 @@ def main():
            "suites": [{"name": k, "passed": v} for k, v in sorted(suites.items())],
            "stability": f"{RUNS} consecutive full runs: " + ", ".join(f"{p} passed/{f} failed" for p, f, _ in results),
            "mutations": MUTATIONS, "mutations_recorded": "by hand during the build, not by this script",
-           "not_covered": ["MediaPipe detection accuracy on real footage (no licensed clip)", "Render free-tier behaviour (not deployed)", "Browser rendering (checked separately, see docs/DEPLOYMENT_RESULTS.md)"]}
+           "not_covered": ["MediaPipe accuracy on footage beyond the two sample clips", "Render free-tier behaviour (checked by the live self-check and recorded in docs/DEPLOYMENT_RESULTS.md)", "Browser rendering (checked separately with a headless browser and in the deployed site)"]}
     out = ROOT / "docs" / "evidence" / "test_results.json"; out.write_text(json.dumps(doc, indent=2))
     print(json.dumps({k: doc[k] for k in ("passed", "failed", "stability")}, indent=2), suites)
     sys.exit(1 if failed else 0)

@@ -1,0 +1,305 @@
+{
+ "about": "Retrieval evaluation set written by the project author for the 20 multi-criterion rubrics (the single-criterion track rubric is excluded). Queries mix keyword, paraphrase and indirect phrasings. The author also wrote the criteria, so this is a small, author-made set and not an independent benchmark.",
+ "queries": [
+  {
+   "query": "golden brown crust searing colour",
+   "expected_source_id": "culinary-v1#browning",
+   "kind": "keyword"
+  },
+  {
+   "query": "meat surface looks grey and washed out instead of caramelised",
+   "expected_source_id": "culinary-v1#browning",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "how dark should the outside of the protein be",
+   "expected_source_id": "culinary-v1#browning",
+   "kind": "indirect"
+  },
+  {
+   "query": "even colour across the surface",
+   "expected_source_id": "culinary-v1#evenness",
+   "kind": "keyword"
+  },
+  {
+   "query": "some areas are pale while other spots are much darker",
+   "expected_source_id": "culinary-v1#evenness",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "hot spots in the pan or poor contact with it",
+   "expected_source_id": "culinary-v1#evenness",
+   "kind": "indirect"
+  },
+  {
+   "query": "image sharpness blur texture",
+   "expected_source_id": "culinary-v1#focus",
+   "kind": "keyword"
+  },
+  {
+   "query": "the picture is fuzzy so crust detail cannot be seen",
+   "expected_source_id": "culinary-v1#focus",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "can we trust a photo where nothing is crisp",
+   "expected_source_id": "culinary-v1#focus",
+   "kind": "indirect"
+  },
+  {
+   "query": "underexposed or overexposed photo",
+   "expected_source_id": "culinary-v1#exposure",
+   "kind": "keyword"
+  },
+  {
+   "query": "picture is too dim or washed out to see the colours",
+   "expected_source_id": "culinary-v1#exposure",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "when lighting is bad should the system refuse to answer",
+   "expected_source_id": "culinary-v1#exposure",
+   "kind": "indirect"
+  },
+  {
+   "query": "plating arrangement composition plate edges",
+   "expected_source_id": "culinary-v1#plating",
+   "kind": "keyword"
+  },
+  {
+   "query": "is the dish arranged deliberately with a tidy rim",
+   "expected_source_id": "culinary-v1#plating",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "how neat and intentional does the presentation look",
+   "expected_source_id": "culinary-v1#plating",
+   "kind": "indirect"
+  },
+  {
+   "query": "seasoning salt taste",
+   "expected_source_id": "culinary-v1#seasoning",
+   "kind": "keyword"
+  },
+  {
+   "query": "can you tell if the dish is salty enough from a picture",
+   "expected_source_id": "culinary-v1#seasoning",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "which parts of the dish need a human to taste it",
+   "expected_source_id": "culinary-v1#seasoning",
+   "kind": "indirect"
+  },
+  {
+   "query": "sharp region texture soft background",
+   "expected_source_id": "culinary-v2#focus",
+   "kind": "keyword"
+  },
+  {
+   "query": "a blurred backdrop is acceptable if the food itself is crisp",
+   "expected_source_id": "culinary-v2#focus",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "what if the entire frame is out of focus",
+   "expected_source_id": "culinary-v2#focus",
+   "kind": "indirect"
+  },
+  {
+   "query": "photograph too dark or washed out abstain",
+   "expected_source_id": "culinary-v2#exposure",
+   "kind": "keyword"
+  },
+  {
+   "query": "lighting so poor the hues disappear",
+   "expected_source_id": "culinary-v2#exposure",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "decline to review when brightness is extreme",
+   "expected_source_id": "culinary-v2#exposure",
+   "kind": "indirect"
+  },
+  {
+   "query": "dark regions char sauce shadow tableware",
+   "expected_source_id": "culinary-v2#dark_regions",
+   "kind": "keyword"
+  },
+  {
+   "query": "a large black patch on the plate could be burnt food or just a dark sauce",
+   "expected_source_id": "culinary-v2#dark_regions",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "what share of the picture is nearly black",
+   "expected_source_id": "culinary-v2#dark_regions",
+   "kind": "indirect"
+  },
+  {
+   "query": "variety of hues garnish colour",
+   "expected_source_id": "culinary-v2#colour_range",
+   "kind": "keyword"
+  },
+  {
+   "query": "plate looks monochrome versus colourful",
+   "expected_source_id": "culinary-v2#colour_range",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "does the meal combine several different colours such as greens and reds",
+   "expected_source_id": "culinary-v2#colour_range",
+   "kind": "indirect"
+  },
+  {
+   "query": "edges clutter busy crowded plate",
+   "expected_source_id": "culinary-v2#visual_busyness",
+   "kind": "keyword"
+  },
+  {
+   "query": "lots of small details and patterned dishes fill the frame",
+   "expected_source_id": "culinary-v2#visual_busyness",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "table texture makes the image look noisy",
+   "expected_source_id": "culinary-v2#visual_busyness",
+   "kind": "indirect"
+  },
+  {
+   "query": "framing centre third subject position",
+   "expected_source_id": "culinary-v2#composition",
+   "kind": "keyword"
+  },
+  {
+   "query": "the food sits off to one side of the picture",
+   "expected_source_id": "culinary-v2#composition",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "how much empty plate or background surrounds the food",
+   "expected_source_id": "culinary-v2#composition",
+   "kind": "indirect"
+  },
+  {
+   "query": "doneness temperature food safety cannot be judged from a photo",
+   "expected_source_id": "culinary-v2#limits",
+   "kind": "keyword"
+  },
+  {
+   "query": "is this chicken cooked all the way through",
+   "expected_source_id": "culinary-v2#limits",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "can the system say whether the dish is safe to eat",
+   "expected_source_id": "culinary-v2#limits",
+   "kind": "indirect"
+  },
+  {
+   "query": "elbow joint angle through the swing",
+   "expected_source_id": "golf-v1#elbow",
+   "kind": "keyword"
+  },
+  {
+   "query": "how bent is the arm at the top of the backswing",
+   "expected_source_id": "golf-v1#elbow",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "forearm and upper arm opening and closing over time",
+   "expected_source_id": "golf-v1#elbow",
+   "kind": "indirect"
+  },
+  {
+   "query": "knee flexion over time",
+   "expected_source_id": "golf-v1#knee",
+   "kind": "keyword"
+  },
+  {
+   "query": "how much do the legs bend during the motion",
+   "expected_source_id": "golf-v1#knee",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "lower body crouch measured in degrees",
+   "expected_source_id": "golf-v1#knee",
+   "kind": "indirect"
+  },
+  {
+   "query": "occluded landmark dropped not interpolated",
+   "expected_source_id": "golf-v1#occlusion",
+   "kind": "keyword"
+  },
+  {
+   "query": "what happens when the body hides one of the limbs from the camera",
+   "expected_source_id": "golf-v1#occlusion",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "low confidence joints and gaps reported to the coach",
+   "expected_source_id": "golf-v1#occlusion",
+   "kind": "indirect"
+  },
+  {
+   "query": "trunk lean spine angle from vertical",
+   "expected_source_id": "golf-v1#trunk",
+   "kind": "keyword"
+  },
+  {
+   "query": "how far the upper body tilts sideways in the picture",
+   "expected_source_id": "golf-v1#trunk",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "hip to shoulder line against upright",
+   "expected_source_id": "golf-v1#trunk",
+   "kind": "indirect"
+  },
+  {
+   "query": "address backswing downswing contact finish",
+   "expected_source_id": "golf-v1#phases",
+   "kind": "keyword"
+  },
+  {
+   "query": "when does the swing reach its top",
+   "expected_source_id": "golf-v1#phases",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "dividing the movement into stages using hand height",
+   "expected_source_id": "golf-v1#phases",
+   "kind": "indirect"
+  },
+  {
+   "query": "camera angle behind the golfer or face on",
+   "expected_source_id": "golf-v1#view",
+   "kind": "keyword"
+  },
+  {
+   "query": "the far arm is hidden when filmed from the back",
+   "expected_source_id": "golf-v1#view",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "results only valid for the viewpoint they were filmed from",
+   "expected_source_id": "golf-v1#view",
+   "kind": "indirect"
+  },
+  {
+   "query": "compare with a coach approved reference",
+   "expected_source_id": "golf-v1#reference",
+   "kind": "keyword"
+  },
+  {
+   "query": "how does this swing differ from the model one over normalised time",
+   "expected_source_id": "golf-v1#reference",
+   "kind": "paraphrase"
+  },
+  {
+   "query": "no claims about speed force or injury when comparing",
+   "expected_source_id": "golf-v1#reference",
+   "kind": "indirect"
+  }
+ ]
+}
