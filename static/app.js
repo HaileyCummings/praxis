@@ -93,6 +93,7 @@ addEventListener("hashchange", route);
 function fixOutline() {
   let prev = 0;
   document.querySelectorAll("#app h1,#app h2,#app h3,#app h4,#app h5").forEach((h) => {
+    if (!h.getClientRects().length) return;   // hidden headings don't take part in the visible outline
     const want = +h.tagName[1], lvl = prev === 0 ? want : Math.min(want, prev + 1);
     if (lvl !== want) h.setAttribute("aria-level", lvl); else h.removeAttribute("aria-level");
     prev = lvl;
@@ -108,7 +109,9 @@ function stackTables() {
   });
 }
 let outlineTimer = 0;
-new MutationObserver(() => { if (outlineTimer) return; outlineTimer = setTimeout(() => { outlineTimer = 0; fixOutline(); stackTables(); }, 250); })   // throttled, not debounced: the Motion page updates text every frame.observe(document.getElementById("app"), { childList: true, subtree: true });
+const scheduleFix = () => { if (outlineTimer) return; outlineTimer = setTimeout(() => { outlineTimer = 0; fixOutline(); stackTables(); }, 250); };   // throttled, not debounced: the Motion page updates text every frame
+new MutationObserver(scheduleFix).observe(document.getElementById("app"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+document.addEventListener("toggle", scheduleFix, true);   // opening a details element can reveal headings
 const setTopH = () => document.documentElement.style.setProperty("--topH", (document.querySelector(".top") || { offsetHeight: 56 }).offsetHeight + "px");
 addEventListener("resize", setTopH); setTopH();
 
